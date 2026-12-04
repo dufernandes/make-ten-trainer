@@ -66,7 +66,7 @@ vite.config.ts                builds a single HTML file
 
 Flow in `main.ts`:
 
-1. `newTask()` picks `a` (6 to 9) and `b` (2 to 9) so that the sum is greater than 10.
+1. `newTask()` draws from a shuffled deck of all 36 sums of two numbers from 2 to 9 that are greater than 10. No sum repeats until the deck is used up.
 2. `render()` redraws the screen from the state.
 3. A single click listener checks the answer, updates the state and calls `render()`.
 

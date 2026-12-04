@@ -6,11 +6,22 @@ let level = 1, stars = 0, streak = 0, step = 0, a = 0, b = 0, peek = false;
 let msg: (() => string) | null = null;
 let lang: Lang = initialLang();
 const app = document.getElementById("app")!;
-const rnd = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
+let deck: [number, number][] = [];
+
+// All sums of two numbers from 2 to 9 that cross 10, in random order (Fisher-Yates)
+function shuffledSums() {
+  const sums: [number, number][] = [];
+  for (let x = 2; x <= 9; x++) for (let y = 11 - x; y <= 9; y++) sums.push([x, y]);
+  for (let i = sums.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [sums[i], sums[j]] = [sums[j], sums[i]];
+  }
+  return sums;
+}
 
 function newTask() {
-  const old = `${a},${b}`;
-  do { a = rnd(6, 9); b = rnd(11 - a, 9); } while (`${a},${b}` === old);
+  if (deck.length === 0) deck = shuffledSums();
+  [a, b] = deck.pop()!;
   step = 0; peek = false;
 }
 
