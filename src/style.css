@@ -10,10 +10,16 @@ button{font-size:24px;padding:12px 0;border-radius:10px;border:0;background:#333
 .link{font-size:16px;padding:10px 16px;margin-top:12px;background:#777}
 .rest{min-height:40px;display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
 .rest .cell{width:30px}
-.lang{font-size:14px;padding:6px 10px;margin-bottom:8px;background:#999}.lang.active{background:#333}
 .msg{min-height:28px;font-size:20px;font-weight:700}
 .msg.ok{color:#1e7d32}
 .msg.error{color:#c62828}
 button.error{background:#c62828}
 .error{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:14px;padding:8px 10px;background:#999}.chip.active{background:#333}
+.cell.gone{border:3px solid #e4572e;opacity:.35}
+.flash .frame,.flash .rest{animation:vanish 0s 3s forwards}
+@keyframes vanish{to{visibility:hidden}}
+button.hint{background:#1e7d32}
+.help{min-height:20px;margin:0 0 8px;color:#1e7d32}

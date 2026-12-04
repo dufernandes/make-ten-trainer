@@ -1,7 +1,7 @@
 export const texts = {
-  de: { title: "Zehner-Trainer", level: "Stufe", missing: (a: number) => `Wie viele fehlen von ${a} bis 10?`, show: "Plättchen zeigen", change: "Stufe wechseln", retry: "Probier es noch einmal.", correct: "Richtig!", great: "Super!" },
-  pt: { title: "Treino do 10", level: "Nível", missing: (a: number) => `Quanto falta de ${a} para chegar a 10?`, show: "Mostrar tampinhas", change: "Mudar nível", retry: "Tente outra vez.", correct: "Certo!", great: "Muito bem!" },
-  en: { title: "Make Ten Trainer", level: "Level", missing: (a: number) => `How many more from ${a} to make 10?`, show: "Show counters", change: "Change level", retry: "Try again.", correct: "Correct!", great: "Great!" },
+  de: { title: "Zehner-Trainer", level: "Stufe", missing: (a: number) => `Wie viele fehlen von ${a} bis 10?`, show: "Plättchen zeigen", change: "Stufe wechseln", retry: "Probier es noch einmal.", correct: "Richtig!", great: "Super!", mix: "Alles", friends: "Zehnerfreunde", plus: "Plus", minus: "Minus", help: "Tipp: Drück den grünen Knopf.", reset: "Neu anfangen" },
+  pt: { title: "Treino do 10", level: "Nível", missing: (a: number) => `Quanto falta de ${a} para chegar a 10?`, show: "Mostrar tampinhas", change: "Mudar nível", retry: "Tente outra vez.", correct: "Certo!", great: "Muito bem!", mix: "Percurso", friends: "Amigos do 10", plus: "Mais", minus: "Menos", help: "Dica: aperte o botão verde.", reset: "Recomeçar" },
+  en: { title: "Make Ten Trainer", level: "Level", missing: (a: number) => `How many more from ${a} to make 10?`, show: "Show counters", change: "Change level", retry: "Try again.", correct: "Correct!", great: "Great!", mix: "Mixed", friends: "Friends of 10", plus: "Plus", minus: "Minus", help: "Hint: press the green button.", reset: "Start over" },
 };
 
 export type Lang = keyof typeof texts;

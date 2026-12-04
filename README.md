@@ -32,24 +32,24 @@ npx vite preview   # serves the built version
 
 ## 🎲 How it works
 
-Each sum is solved in three questions. Example with `7 + 8`:
-
-| Step | Question in the app | Answer |
+| Mode | Example | Steps |
 |---|---|---|
-| 1 | How many more from 7 to make 10? | 3 |
-| 2 | 8 = 3 + ? | 5 |
-| 3 | 10 + 5 = ? | 15 |
+| Friends of 10 | `7 + ? = 10` | one question |
+| Plus | `7 + 8` | `7 + 3 = 10`, `8 = 3 + 5`, `10 + 5` |
+| Minus | `14 − 8` | `14 − 4 = 10`, `8 = 4 + 4`, `10 − 4` |
+| Mixed (default) | | 5 friends, 5 plus, 5 minus, then again |
 
-| Level | What you see |
+| Level (per exercise type) | Counters |
 |---|---|
-| 1 | Counters visible |
-| 2 and 3 | Counters hidden (both levels currently behave the same) |
+| 1 | visible |
+| 2 | vanish after 3 seconds |
+| 3 | hidden |
 
-- Each completed sum earns a ⭐.
-- 5 sums in a row without mistakes move you up a level.
-- A mistake turns the clicked button red, shows a red message, resets the streak and reveals the counters.
-- **Show counters** reveals them; **Change level** switches level.
-- There is no timer. Progress (stars and level) is not saved: reloading the page starts over.
+- Each completed task earns a ⭐.
+- 5 tasks in a row without mistakes move that exercise type up a level.
+- A wrong answer turns the button red, shows the counters and brings the task back soon.
+- After two wrong answers on the same step, the right button turns green.
+- Stars, levels and the chosen mode are saved in the browser. **Start over** resets stars and levels.
 
 ## 🧱 Architecture
 
@@ -57,18 +57,16 @@ Plain TypeScript with Vite, no framework and no backend.
 
 ```
 index.html                    base page
-src/main.ts                   state, rules and rendering
+src/main.ts                   game flow and rendering
+src/exercises.ts              tasks, steps and counters for each exercise type
+src/progress.ts               stars, levels and mode, saved in localStorage
 src/i18n.ts                   UI texts and language choice
 src/style.css                 styles
 vite.config.ts                builds a single HTML file
 .github/workflows/pages.yml   builds and deploys to GitHub Pages
 ```
 
-Flow in `main.ts`:
-
-1. `newTask()` draws from a shuffled deck of all 36 sums of two numbers from 2 to 9 that are greater than 10. No sum repeats until the deck is used up.
-2. `render()` redraws the screen from the state.
-3. A single click listener checks the answer, updates the state and calls `render()`.
+Each exercise type draws from its own shuffled deck. A single click listener updates the state, saves progress and calls `render()`.
 
 ## 🚀 Deployment
 
