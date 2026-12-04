@@ -53,7 +53,7 @@ function render() {
     <h2>${questions[step]}</h2>
     <p>${msg ? msg() : ""}</p>
     <div class="pad">${Array.from({ length: 20 }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join("")}</div>
-    ${level > 1 ? '<button class="link" id="peek">${t.show}</button>' : ""}
+    ${level > 1 ? `<button class="link" id="peek">${t.show}</button>` : ""}
     <button class="link" id="level">${t.change}</button>`;
 }
 

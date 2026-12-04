@@ -6,15 +6,15 @@ The interface is available in **German, Portuguese and English** (buttons DE / P
 
 ## ▶️ Use it online
 
-**https://dufernandes.github.io/zehner-trainer/**
+**https://dufernandes.github.io/make-ten-trainer/**
 
 ## 💻 Run locally
 
 You need [Node.js](https://nodejs.org) 22 (the version used for deployment).
 
 ```bash
-git clone https://github.com/dufernandes/zehner-trainer.git
-cd zehner-trainer
+git clone https://github.com/dufernandes/make-ten-trainer.git
+cd make-ten-trainer
 npm install
 npm run dev
 ```
