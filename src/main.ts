@@ -1,6 +1,6 @@
 import "./style.css";
 
-// Stufen: 1 = mit Plättchen, 2 = Plättchen verdeckt, 3 = nur Zahlen
+// Levels: 1 = counters visible, 2 and 3 = counters hidden
 let level = 1, stars = 0, streak = 0, step = 0, a = 0, b = 0, msg = "", peek = false;
 const app = document.getElementById("app")!;
 const rnd = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
@@ -17,7 +17,7 @@ const cells = (red: number, blue: number) =>
 function render() {
   const need = 10 - a, left = b - need;
   const questions = [
-    `Wie viele fehlen von ${a} bis 10?`,
+    `How many more from ${a} to make 10?`,
     `${b} = ${need} + ?`,
     `10 + ${left} = ?`,
   ];
@@ -25,7 +25,7 @@ function render() {
   const filled = step > 0 ? need : 0;
   const inHand = step > 0 ? left : b;
   app.innerHTML = `
-    <div>⭐ ${stars} · Stufe ${level}</div>
+    <div>⭐ ${stars} · Level ${level}</div>
     <div class="task">${a} + ${b}</div>
     <div class="${level === 1 || peek ? "" : "hidden"}">
       <div class="frame">${cells(a, filled)}</div>
@@ -35,8 +35,8 @@ function render() {
     <h2>${questions[step]}</h2>
     <p>${msg}</p>
     <div class="pad">${Array.from({ length: 20 }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join("")}</div>
-    ${level > 1 ? '<button class="link" id="peek">Plättchen zeigen</button>' : ""}
-    <button class="link" id="level">Stufe wechseln</button>`;
+    ${level > 1 ? '<button class="link" id="peek">Show counters</button>' : ""}
+    <button class="link" id="level">Change level</button>`;
 }
 
 app.addEventListener("click", (e) => {
@@ -47,10 +47,10 @@ app.addEventListener("click", (e) => {
   else {
     const need = 10 - a;
     const right = [need, b - need, a + b][step];
-    if (Number(t.dataset.n) !== right) { msg = "Probier es noch einmal."; peek = true; streak = 0; }
-    else if (step < 2) { step++; msg = "Richtig!"; }
+    if (Number(t.dataset.n) !== right) { msg = "Try again."; peek = true; streak = 0; }
+    else if (step < 2) { step++; msg = "Correct!"; }
     else {
-      stars++; streak++; msg = `Super! ${a} + ${b} = ${a + b} ⭐`;
+      stars++; streak++; msg = `Great! ${a} + ${b} = ${a + b} ⭐`;
       if (streak >= 5 && level < 3) { level++; streak = 0; }
       newTask();
     }

@@ -1,16 +1,14 @@
-# 🔟 Zehner-Trainer
+# 🔟 Make Ten Trainer
 
-Um app pequeno para treinar a **adição com passagem pelo 10** (*Zehnerübergang*), como em `7 + 8`. A interface é em alemão, como na escola.
+A small app to practise **addition that crosses 10**, such as `7 + 8`, using the "make ten" strategy.
 
-## ▶️ Usar online
+## ▶️ Use it online
 
 **https://dufernandes.github.io/zehner-trainer/**
 
-O endereço funciona depois que o GitHub Pages estiver ativado e a publicação terminar com sucesso (veja [Publicação](#-publicação)).
+## 💻 Run locally
 
-## 💻 Rodar localmente
-
-Você precisa do [Node.js](https://nodejs.org) 22 (a mesma versão usada na publicação).
+You need [Node.js](https://nodejs.org) 22 (the version used for deployment).
 
 ```bash
 git clone https://github.com/dufernandes/zehner-trainer.git
@@ -19,58 +17,56 @@ npm install
 npm run dev
 ```
 
-Abra o endereço mostrado no terminal (normalmente `http://localhost:5173`).
+Open the address shown in the terminal (usually `http://localhost:5173`).
 
-## 🏗️ Compilar
+## 🏗️ Build
 
 ```bash
-npm run build      # checa os tipos e gera dist/index.html
-npx vite preview   # serve a versão compilada
+npm run build      # type-checks and creates dist/index.html
+npx vite preview   # serves the built version
 ```
 
-O `dist/index.html` é um arquivo único, com JavaScript e CSS embutidos. Dá para abrir direto no navegador, sem servidor.
+`dist/index.html` is a single file with JavaScript and CSS inlined. You can open it directly in a browser, without a server.
 
-## 🎲 Como funciona
+## 🎲 How it works
 
-Cada conta é resolvida em três perguntas. Exemplo com `7 + 8`:
+Each sum is solved in three questions. Example with `7 + 8`:
 
-| Passo | Pergunta no app | Resposta |
+| Step | Question in the app | Answer |
 |---|---|---|
-| 1 | Wie viele fehlen von 7 bis 10? | 3 |
+| 1 | How many more from 7 to make 10? | 3 |
 | 2 | 8 = 3 + ? | 5 |
 | 3 | 10 + 5 = ? | 15 |
 
-| Stufe (nível) | O que aparece |
+| Level | What you see |
 |---|---|
-| 1 | Tampinhas visíveis |
-| 2 e 3 | Tampinhas escondidas (hoje os dois níveis se comportam igual) |
+| 1 | Counters visible |
+| 2 and 3 | Counters hidden (both levels currently behave the same) |
 
-- Cada conta concluída vale uma ⭐.
-- 5 contas seguidas sem erro sobem um nível.
-- Um erro zera a sequência e mostra as tampinhas.
-- **Plättchen zeigen** mostra as tampinhas; **Stufe wechseln** troca o nível.
-- Não há cronômetro. O progresso não é salvo: recarregar a página começa do zero.
+- Each completed sum earns a ⭐.
+- 5 sums in a row without mistakes move you up a level.
+- A mistake resets the streak and reveals the counters.
+- **Show counters** reveals them; **Change level** switches level.
+- There is no timer. Progress is not saved: reloading the page starts over.
 
-## 🧱 Arquitetura
+## 🧱 Architecture
 
-TypeScript puro com Vite, sem framework e sem backend.
+Plain TypeScript with Vite, no framework and no backend.
 
 ```
-index.html                    página base
-src/main.ts                   estado, regras e renderização
-src/style.css                 aparência
-vite.config.ts                gera um único HTML
-.github/workflows/pages.yml   compila e publica no GitHub Pages
+index.html                    base page
+src/main.ts                   state, rules and rendering
+src/style.css                 styles
+vite.config.ts                builds a single HTML file
+.github/workflows/pages.yml   builds and deploys to GitHub Pages
 ```
 
-O fluxo em `main.ts`:
+Flow in `main.ts`:
 
-1. `newTask()` sorteia `a` e `b` (de 2 a 9, com `a ≥ 6` e soma maior que 10).
-2. `render()` redesenha a tela a partir do estado.
-3. Um único listener de clique valida a resposta, atualiza o estado e chama `render()`.
+1. `newTask()` picks `a` (6 to 9) and `b` (2 to 9) so that the sum is greater than 10.
+2. `render()` redraws the screen from the state.
+3. A single click listener checks the answer, updates the state and calls `render()`.
 
-## 🚀 Publicação
+## 🚀 Deployment
 
-1. Em **Settings → Pages → Source**, escolha **GitHub Actions**.
-2. Cada push na branch `main` compila e publica o app.
-3. Para repetir uma execução que falhou: aba **Actions** → abra a execução → **Re-run all jobs**.
+Every push to `main` builds and publishes the app through GitHub Actions. In **Settings → Pages → Source**, **GitHub Actions** must be selected.
