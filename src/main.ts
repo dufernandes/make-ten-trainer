@@ -1,7 +1,10 @@
 import "./style.css";
+import { texts, initialLang, saveLang, type Lang } from "./i18n";
 
 // Levels: 1 = counters visible, 2 and 3 = counters hidden
-let level = 1, stars = 0, streak = 0, step = 0, a = 0, b = 0, msg = "", peek = false;
+let level = 1, stars = 0, streak = 0, step = 0, a = 0, b = 0, peek = false;
+let msg: (() => string) | null = null;
+let lang: Lang = initialLang();
 const app = document.getElementById("app")!;
 const rnd = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
 
@@ -15,9 +18,12 @@ const cells = (red: number, blue: number) =>
   Array.from({ length: 10 }, (_, i) => `<div class="cell ${i < red ? "a" : i < red + blue ? "b" : ""}"></div>`).join("");
 
 function render() {
+  const t = texts[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
   const need = 10 - a, left = b - need;
   const questions = [
-    `How many more from ${a} to make 10?`,
+    t.missing(a),
     `${b} = ${need} + ?`,
     `10 + ${left} = ?`,
   ];
@@ -25,7 +31,8 @@ function render() {
   const filled = step > 0 ? need : 0;
   const inHand = step > 0 ? left : b;
   app.innerHTML = `
-    <div>⭐ ${stars} · Level ${level}</div>
+    <div>${(Object.keys(texts) as Lang[]).map((l) => `<button class="lang${l === lang ? " active" : ""}" data-lang="${l}">${l.toUpperCase()}</button>`).join(" ")}</div>
+    <div>⭐ ${stars} · ${t.level} ${level}</div>
     <div class="task">${a} + ${b}</div>
     <div class="${level === 1 || peek ? "" : "hidden"}">
       <div class="frame">${cells(a, filled)}</div>
@@ -33,24 +40,26 @@ function render() {
     </div>
     <p>${lines.join("<br>")}</p>
     <h2>${questions[step]}</h2>
-    <p>${msg}</p>
+    <p>${msg ? msg() : ""}</p>
     <div class="pad">${Array.from({ length: 20 }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join("")}</div>
-    ${level > 1 ? '<button class="link" id="peek">Show counters</button>' : ""}
-    <button class="link" id="level">Change level</button>`;
+    ${level > 1 ? '<button class="link" id="peek">${t.show}</button>' : ""}
+    <button class="link" id="level">${t.change}</button>`;
 }
 
 app.addEventListener("click", (e) => {
   const t = (e.target as HTMLElement).closest("button");
   if (!t) return;
-  if (t.id === "peek") peek = true;
-  else if (t.id === "level") { level = (level % 3) + 1; streak = 0; msg = ""; newTask(); }
+  if (t.dataset.lang) { lang = t.dataset.lang as Lang; saveLang(lang); }
+  else if (t.id === "peek") peek = true;
+  else if (t.id === "level") { level = (level % 3) + 1; streak = 0; msg = null; newTask(); }
   else {
     const need = 10 - a;
     const right = [need, b - need, a + b][step];
-    if (Number(t.dataset.n) !== right) { msg = "Try again."; peek = true; streak = 0; }
-    else if (step < 2) { step++; msg = "Correct!"; }
+    if (Number(t.dataset.n) !== right) { msg = () => texts[lang].retry; peek = true; streak = 0; }
+    else if (step < 2) { step++; msg = () => texts[lang].correct; }
     else {
-      stars++; streak++; msg = `Great! ${a} + ${b} = ${a + b} ⭐`;
+      stars++; streak++; const solved = `${a} + ${b} = ${a + b}`;
+      msg = () => `${texts[lang].great} ${solved} ⭐`;
       if (streak >= 5 && level < 3) { level++; streak = 0; }
       newTask();
     }

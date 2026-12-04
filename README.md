@@ -2,6 +2,8 @@
 
 A small app to practise **addition that crosses 10**, such as `7 + 8`, using the "make ten" strategy.
 
+The interface is available in **German, Portuguese and English** (buttons DE / PT / EN). It starts in the browser language, falling back to English, and remembers your choice.
+
 ## ▶️ Use it online
 
 **https://dufernandes.github.io/zehner-trainer/**
@@ -47,7 +49,7 @@ Each sum is solved in three questions. Example with `7 + 8`:
 - 5 sums in a row without mistakes move you up a level.
 - A mistake resets the streak and reveals the counters.
 - **Show counters** reveals them; **Change level** switches level.
-- There is no timer. Progress is not saved: reloading the page starts over.
+- There is no timer. Progress (stars and level) is not saved: reloading the page starts over.
 
 ## 🧱 Architecture
 
@@ -56,6 +58,7 @@ Plain TypeScript with Vite, no framework and no backend.
 ```
 index.html                    base page
 src/main.ts                   state, rules and rendering
+src/i18n.ts                   UI texts and language choice
 src/style.css                 styles
 vite.config.ts                builds a single HTML file
 .github/workflows/pages.yml   builds and deploys to GitHub Pages
