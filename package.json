@@ -1,1 +1,1 @@
-{"name":"make-ten-trainer","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build"},"devDependencies":{"typescript":"^5","vite":"^6","vite-plugin-singlefile":"^2"}}
+{"name":"make-ten-trainer","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","test":"vitest run"},"devDependencies":{"typescript":"^5","vite":"^6","vite-plugin-singlefile":"^2","vitest":"^3.2.7"},"license":"MIT"}
