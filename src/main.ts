@@ -4,6 +4,7 @@ import { texts, initialLang, saveLang, type Lang } from "./i18n";
 // Levels: 1 = counters visible, 2 and 3 = counters hidden
 let level = 1, stars = 0, streak = 0, step = 0, a = 0, b = 0, peek = false;
 let msg: (() => string) | null = null;
+let wrong = 0; // last wrong answer, highlighted in red; 0 = none
 let lang: Lang = initialLang();
 const app = document.getElementById("app")!;
 let deck: [number, number][] = [];
@@ -51,8 +52,8 @@ function render() {
     </div>
     <p>${lines.join("<br>")}</p>
     <h2>${questions[step]}</h2>
-    <p>${msg ? msg() : ""}</p>
-    <div class="pad">${Array.from({ length: 20 }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join("")}</div>
+    <p class="msg ${wrong ? "error" : "ok"}" role="status">${msg ? `${wrong ? "✖ " : ""}${msg()}` : ""}</p>
+    <div class="pad">${Array.from({ length: 20 }, (_, i) => `<button data-n="${i + 1}" class="${i + 1 === wrong ? "error" : ""}">${i + 1}</button>`).join("")}</div>
     ${level > 1 ? `<button class="link" id="peek">${t.show}</button>` : ""}
     <button class="link" id="level">${t.change}</button>`;
 }
@@ -62,13 +63,12 @@ app.addEventListener("click", (e) => {
   if (!t) return;
   if (t.dataset.lang) { lang = t.dataset.lang as Lang; saveLang(lang); }
   else if (t.id === "peek") peek = true;
-  else if (t.id === "level") { level = (level % 3) + 1; streak = 0; msg = null; newTask(); }
+  else if (t.id === "level") { level = (level % 3) + 1; streak = 0; msg = null; wrong = 0; newTask(); }
   else {
     const need = 10 - a;
     const right = [need, b - need, a + b][step];
-    const answer = Number(t.dataset.n);
-    if (answer !== right && answer === a + b) { msg = () => texts[lang].early(answer); }
-    else if (answer !== right) { msg = () => texts[lang].retry; peek = true; streak = 0; }
+    wrong = 0;
+    if (Number(t.dataset.n) !== right) { wrong = Number(t.dataset.n); msg = () => texts[lang].retry; peek = true; streak = 0; }
     else if (step < 2) { step++; msg = () => texts[lang].correct; }
     else {
       stars++; streak++; const solved = `${a} + ${b} = ${a + b}`;
