@@ -1,0 +1,1 @@
+{"name":"zehner-trainer","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build"},"devDependencies":{"typescript":"^5","vite":"^6","vite-plugin-singlefile":"^2"}}
