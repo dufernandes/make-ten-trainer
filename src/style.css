@@ -4,7 +4,7 @@ main{max-width:420px;margin:auto;padding:16px}
 .frame{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;border:3px solid #555;border-radius:12px;padding:8px;margin:10px 0}
 .cell{aspect-ratio:1;border-radius:50%;border:2px dashed #bbb}
 .a{background:#e4572e;border:0}.b{background:#2e86de;border:0}
-.hidden .frame,.hidden .rest{visibility:hidden}
+.hidden .frame,.hidden .rest,.hidden .away{visibility:hidden}
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 button{font-size:24px;padding:12px 0;border-radius:10px;border:0;background:#333;color:#fff}
 .link{font-size:16px;padding:10px 16px;margin-top:12px;background:#777}
@@ -19,7 +19,12 @@ button.error{background:#c62828}
 nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 .chip{font-size:14px;padding:8px 10px;background:#999}.chip.active{background:#333}
 .cell.gone{border:3px solid #e4572e;opacity:.35}
-.flash .frame,.flash .rest{animation:vanish 0s 3s forwards}
+.flash .frame,.flash .rest,.flash .away{animation:vanish 0s 3s forwards}
 @keyframes vanish{to{visibility:hidden}}
 button.hint{background:#1e7d32}
 .help{min-height:20px;margin:0 0 8px;color:#1e7d32}
+.away{border-top:2px dashed #bbb;padding-top:6px}
+.rest .cell{box-sizing:border-box;height:30px}
+.cell.todo{background:#7b3fb5;border:0}
+.cell.used{border:2px solid #999;color:#777;line-height:26px}
+.rest i{width:14px}

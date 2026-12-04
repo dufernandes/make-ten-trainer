@@ -1,6 +1,6 @@
 import "./style.css";
 import { texts, initialLang, saveLang, type Lang } from "./i18n";
-import { allTasks, counters, kinds, shuffle, solution, steps, title, type Kind, type Task } from "./exercises";
+import { allTasks, counters, kinds, shuffle, solution, steps, takeAway, title, type Kind, type Task } from "./exercises";
 import { fresh, load, save, type Mode, type Progress } from "./progress";
 
 const ROUND = 5; // tasks of one kind before the mixed path moves on
@@ -58,6 +58,7 @@ function render() {
   // level 1: counters stay; level 2: they vanish after a moment; level 3: hidden
   const view = level === 1 || missed ? "" : level === 2 ? "flash" : "hidden";
   const { frame, loose } = counters(task, step);
+  const away = takeAway(task, step);
   const chip = (attr: string, label: string, on: boolean) => `<button class="chip${on ? " active" : ""}" ${attr}>${label}</button>`;
   app.innerHTML = `
     <nav>${(Object.keys(texts) as Lang[]).map((l) => chip(`data-lang="${l}"`, l.toUpperCase(), l === lang)).join("")}</nav>
@@ -67,6 +68,7 @@ function render() {
     <div class="${view}">
       <div class="frame">${Array.from({ length: 10 }, (_, i) => `<div class="cell ${frame[i] ?? ""}"></div>`).join("")}</div>
       <div class="rest">${'<div class="cell b"></div>'.repeat(loose)}</div>
+      ${away ? `<div class="away"><span>${t.takeAway(task.b)}</span><div class="rest">${'<div class="cell used">✓</div>'.repeat(away.used)}${away.used ? '<i></i>' : ""}${'<div class="cell todo"></div>'.repeat(away.open)}</div></div>` : ""}
     </div>
     <p>${list.slice(0, step).map((s) => s.done).join("<br>")}</p>
     <h2>${list[step].question}</h2>

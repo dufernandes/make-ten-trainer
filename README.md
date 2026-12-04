@@ -39,6 +39,8 @@ npx vite preview   # serves the built version
 | Minus | `14 − 8` | `14 − 4 = 10`, `8 = 4 + 4`, `10 − 4` |
 | Mixed (default) | | 5 friends, 5 plus, 5 minus, then again |
 
+In minus tasks a second row shows the number being taken away. After step 1, the counters already used are ticked and the ones still to take stand apart.
+
 | Level (per exercise type) | Counters |
 |---|---|
 | 1 | visible |

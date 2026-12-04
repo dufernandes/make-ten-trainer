@@ -46,6 +46,13 @@ export function steps({ kind, a, b }: Task, missing: (a: number) => string): Ste
   ];
 }
 
+// The number being subtracted, split into the part already taken away and the part still to take
+export function takeAway({ kind, a, b }: Task, step: number) {
+  if (kind !== "minus") return null;
+  const used = step > 0 ? a - 10 : 0;
+  return { used, open: b - used };
+}
+
 // What the ten frame and the loose counters show at a given step
 export function counters({ kind, a, b }: Task, step: number) {
   if (kind === "friends") return { frame: Array(a).fill("a"), loose: 0 };
