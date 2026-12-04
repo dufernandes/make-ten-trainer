@@ -48,6 +48,7 @@ Each sum is solved in three questions. Example with `7 + 8`:
 - Each completed sum earns a ⭐.
 - 5 sums in a row without mistakes move you up a level.
 - A mistake resets the streak and reveals the counters.
+- Typing the final total too early is not a mistake: the app confirms it and asks you to answer the current step.
 - **Show counters** reveals them; **Change level** switches level.
 - There is no timer. Progress (stars and level) is not saved: reloading the page starts over.
 

@@ -66,7 +66,9 @@ app.addEventListener("click", (e) => {
   else {
     const need = 10 - a;
     const right = [need, b - need, a + b][step];
-    if (Number(t.dataset.n) !== right) { msg = () => texts[lang].retry; peek = true; streak = 0; }
+    const answer = Number(t.dataset.n);
+    if (answer !== right && answer === a + b) { msg = () => texts[lang].early(answer); }
+    else if (answer !== right) { msg = () => texts[lang].retry; peek = true; streak = 0; }
     else if (step < 2) { step++; msg = () => texts[lang].correct; }
     else {
       stars++; streak++; const solved = `${a} + ${b} = ${a + b}`;
