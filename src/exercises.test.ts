@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allTasks, counters, kinds, reveal, route, shuffle, solution, steps, takeAway, type Task } from "./exercises";
+import { allTasks, blocks, counters, kinds, shuffle, solution, steps, takeAway, type Amount, type Task } from "./exercises";
 
 const missing = (a: number) => `${a}`;
 const everyTask = () => kinds.flatMap((kind) => [1, 2, 3].flatMap((stage) => allTasks(kind, stage)));
@@ -82,30 +82,41 @@ describe("steps", () => {
   });
 });
 
-describe("number line", () => {
-  it("has no route for the first three types", () => {
-    expect(route({ kind: "plus", a: 7, b: 8 })).toBeNull();
+describe("golden beads", () => {
+  const value = ({ tens, ones }: Amount) => tens * 10 + ones;
+  const to100 = () => everyTask().filter((t) => t.kind.endsWith("100"));
+
+  it("has no beads for the first three types", () => {
+    expect(blocks({ kind: "plus", a: 7, b: 8 }, 0)).toBeNull();
   });
 
-  it("ends where the sum or difference ends, with jumps that add up", () => {
-    for (const task of everyTask().filter((t) => t.kind.endsWith("100"))) {
-      const { points, jumps } = route(task)!;
-      expect(points[0]).toBe(task.a);
-      expect(points[points.length - 1]).toBe(task.kind === "plus100" ? task.a + task.b : task.a - task.b);
-      expect(jumps.reduce((x, y) => x + y, 0)).toBe(points[points.length - 1] - points[0]);
+  it("shows the start, the part to add or take away, and the exchange", () => {
+    const plus = { kind: "plus100", a: 38, b: 27, stage: 3 } as const;
+    expect(blocks(plus, 0)).toEqual({ board: { tens: 3, ones: 8 }, pending: { tens: 2, ones: 7 }, swap: null });
+    expect(blocks(plus, 2)).toEqual({ board: { tens: 6, ones: 0 }, pending: { tens: 0, ones: 5 }, swap: "bundle" });
+    const minus = { kind: "minus100", a: 43, b: 6, stage: 1 } as const;
+    expect(blocks(minus, 2)).toEqual({ board: { tens: 3, ones: 10 }, pending: { tens: 0, ones: 3 }, swap: "unbundle" });
+  });
+
+  it("always keeps the same total, whatever the step", () => {
+    for (const task of to100()) {
+      const total = task.kind === "plus100" ? task.a + task.b : task.a - task.b;
+      for (let step = 0; step < steps(task, missing).length; step++) {
+        const { board, pending } = blocks(task, step)!;
+        expect(task.kind === "plus100" ? value(board) + value(pending) : value(board) - value(pending)).toBe(total);
+      }
     }
   });
 
-  it("shows more of the route as the steps are solved", () => {
-    const task: Task = { kind: "plus100", a: 38, b: 27, stage: 3 };
-    expect(reveal(task, 0)).toEqual({ points: 1, jumps: 1 });
-    expect(reveal(task, 3)).toEqual({ points: 3, jumps: 3 });
-    expect(route(task)).toEqual({ points: [38, 58, 60, 65], jumps: [20, 2, 5] });
-  });
-
-  it("has a step to reveal for every question", () => {
-    for (const task of everyTask().filter((t) => t.kind.endsWith("100")))
-      for (let step = 0; step < steps(task, missing).length; step++) expect(reveal(task, step).points).toBeDefined();
+  it("never needs more than 9 rods or 10 cubes on a side", () => {
+    for (const task of to100())
+      for (let step = 0; step < steps(task, missing).length; step++)
+        for (const side of Object.values(blocks(task, step)!).filter((v): v is Amount => typeof v === "object" && v !== null)) {
+          expect(side.tens).toBeGreaterThanOrEqual(0);
+          expect(side.tens).toBeLessThanOrEqual(9);
+          expect(side.ones).toBeGreaterThanOrEqual(0);
+          expect(side.ones).toBeLessThanOrEqual(10);
+        }
   });
 });
 

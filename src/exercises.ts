@@ -104,28 +104,33 @@ export function steps(task: Task, missing: (a: number) => string): Step[] {
   return [first, ...toTen(after, e)];
 }
 
-// The empty number line used for the "to 100" kinds: stops and jumps (negative = backwards)
-export type Route = { points: number[]; jumps: number[] };
+// Golden beads (base-ten blocks): rods of ten and single cubes.
+// "board" is the number being built, "pending" is what is still to be added (plus) or taken away (minus).
+export type Amount = { tens: number; ones: number };
+export type Blocks = { board: Amount; pending: Amount; swap: "bundle" | "unbundle" | null };
+const amount = (n: number): Amount => ({ tens: tens(n), ones: ones(n) });
 
-export function route(task: Task): Route | null {
-  if (!upTo100(task.kind)) return null;
-  const { a, b } = task, stage = task.stage ?? 1, plus = task.kind === "plus100", dir = plus ? 1 : -1;
-  const nextTen = (n: number) => (plus ? (tens(n) + 1) * 10 : tens(n) * 10);
-  const afterTens = a + dir * tens(b) * 10, end = a + dir * b;
-  const points = stage === 1 ? [a, nextTen(a), end] : stage === 2 ? [a, afterTens, end] : [a, afterTens, nextTen(afterTens), end];
-  return { points, jumps: points.slice(1).map((p, i) => p - points[i]) };
+// The three questions that go to the ten: start on the board, n still to add or take away
+function tenPhase(plus: boolean, start: number, n: number, step: number): Blocks {
+  if (step === 0) return { board: amount(start), pending: { tens: 0, ones: n }, swap: null };
+  if (plus) {
+    const left = n - ((tens(start) + 1) * 10 - start);
+    return { board: { tens: tens(start) + 1, ones: 0 }, pending: { tens: 0, ones: left }, swap: "bundle" }; // 10 cubes become 1 rod
+  }
+  const left = n - ones(start);
+  if (step === 1) return { board: { tens: tens(start), ones: 0 }, pending: { tens: 0, ones: left }, swap: null };
+  return { board: { tens: tens(start) - 1, ones: 10 }, pending: { tens: 0, ones: left }, swap: "unbundle" }; // 1 rod becomes 10 cubes
 }
 
-// How much of the route is shown at each step: [points known, jumps known]
-const SHOWN: Record<number, [number[], number[]]> = {
-  1: [[2, 2, 2], [0, 1, 2]],
-  2: [[1, 2], [1, 2]],
-  3: [[1, 3, 3, 3], [1, 1, 2, 3]],
-};
-
-export function reveal(task: Task, step: number) {
-  const [points, jumps] = SHOWN[task.stage ?? 1];
-  return { points: points[step], jumps: jumps[step] };
+export function blocks(task: Task, step: number): Blocks | null {
+  if (!upTo100(task.kind)) return null;
+  const { a, b } = task, stage = task.stage ?? 1, plus = task.kind === "plus100";
+  if (stage === 1) return tenPhase(plus, a, b, step);
+  const t = tens(b), e = ones(b);
+  if (step === 0) return { board: amount(a), pending: { tens: t, ones: e }, swap: null };
+  const moved = plus ? a + t * 10 : a - t * 10;
+  if (stage === 2) return { board: amount(moved), pending: { tens: 0, ones: e }, swap: null };
+  return tenPhase(plus, moved, e, step - 1); // stage 3: tens first, then the ten phase on what is left
 }
 
 // The number to take away, split into the part already taken and the part still to take

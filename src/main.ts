@@ -1,8 +1,8 @@
 import "./style.css";
 import { texts, initialLang, saveLang, type Lang } from "./i18n";
 import {
-  allTasks, counters, kinds, reveal, route, shuffle, solution, steps, takeAway, title, upTo100,
-  type Kind, type Route, type Task,
+  allTasks, blocks, counters, kinds, shuffle, solution, steps, takeAway, title, upTo100,
+  type Amount, type Blocks, type Kind, type Task,
 } from "./exercises";
 import { fresh, load, save, type Mode, type Progress } from "./progress";
 
@@ -59,19 +59,14 @@ function answer(n: number) {
   else finishTask();
 }
 
-// The empty number line: stops and jumps appear as the steps are solved
-function numberLine(r: Route, shown: { points: number; jumps: number }) {
-  const n = r.points.length, W = 340, x = (i: number) => 30 + (i * (W - 60)) / (n - 1), y = 70;
-  const arcs = r.jumps.map((j, i) => {
-    const known = i < shown.jumps, mid = (x(i) + x(i + 1)) / 2;
-    return `<path d="M${x(i)} ${y} Q${mid} 10 ${x(i + 1)} ${y}" class="arc ${j > 0 ? "up" : "down"}${known ? "" : " open"}" marker-end="url(#tip)"/>
-      <text x="${mid}" y="34" class="jump">${known ? `${j > 0 ? "+" : "−"}${Math.abs(j)}` : "?"}</text>`;
-  });
-  const nodes = r.points.map((p, i) =>
-    `<circle cx="${x(i)}" cy="${y}" r="5"/><text x="${x(i)}" y="98" class="stop">${i < shown.points ? p : "?"}</text>`);
-  return `<svg viewBox="0 0 ${W} 108" class="line" role="img" aria-label="number line">
-    <defs><marker id="tip" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker></defs>
-    <line x1="10" y1="${y}" x2="${W - 10}" y2="${y}" class="base"/>${arcs.join("")}${nodes.join("")}</svg>`;
+// Golden beads: rods of ten and single cubes. Gold is the number on the board,
+// blue is what is still to add, purple is what is still to take away.
+function beads(view: Blocks, plus: boolean) {
+  const group = (a: Amount, cls: string, label: string) =>
+    `<div class="group ${cls}" role="img" aria-label="${label}"><div class="rods">${'<i class="rod"></i>'.repeat(a.tens)}</div><div class="cubes">${'<i class="cube"></i>'.repeat(a.ones)}</div></div>`;
+  const name = (a: Amount) => `${a.tens} rods, ${a.ones} cubes`;
+  return `<div class="beads">${group(view.board, "board", name(view.board))}
+    <div class="op">${plus ? "+" : "−"}</div>${group(view.pending, plus ? "add" : "take", name(view.pending))}</div>`;
 }
 
 function render() {
@@ -89,7 +84,7 @@ function render() {
   const chip = (attr: string, label: string, on: boolean) => `<button class="chip${on ? " active" : ""}" ${attr}>${label}</button>`;
 
   const aid = digits
-    ? numberLine(route(task)!, reveal(task, step))
+    ? beads(blocks(task, step)!, task.kind === "plus100") + `<p class="swap">${blocks(task, step)!.swap ? t[blocks(task, step)!.swap!] : ""}</p>`
     : `<div class="${view}">
       <div class="frame">${Array.from({ length: 10 }, (_, i) => `<div class="cell ${frame[i] ?? ""}"></div>`).join("")}</div>
       <div class="rest">${'<div class="cell b"></div>'.repeat(loose)}</div>
