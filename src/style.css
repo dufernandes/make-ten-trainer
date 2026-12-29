@@ -28,3 +28,15 @@ button.hint{background:#1e7d32}
 .cell.todo{background:#7b3fb5;border:0}
 .cell.used{border:2px solid #999;color:#777;line-height:26px}
 .rest i{width:14px}
+.line{width:100%;max-width:340px;margin:6px 0}
+.line .base{stroke:#555;stroke-width:3}
+.line circle{fill:#555}
+.line .arc{fill:none;stroke-width:3}
+.line .arc.up{stroke:#2e86de}.line .arc.down{stroke:#7b3fb5}
+.line .arc.open{stroke:#aaa;stroke-dasharray:5 4}
+.line text{text-anchor:middle;font-family:system-ui,sans-serif}
+.line .jump{font-size:17px;font-weight:700;fill:#333}
+.line .stop{font-size:19px;font-weight:700;fill:#222}
+.entry{font-size:40px;font-weight:700;min-height:52px;border-bottom:3px solid #555;width:120px;margin:0 auto 10px}
+.entry.error{color:#c62828;border-color:#c62828;animation:shake .35s}
+.pad.digits{grid-template-columns:repeat(3,1fr);max-width:260px;margin:auto}

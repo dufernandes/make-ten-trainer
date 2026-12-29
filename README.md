@@ -40,19 +40,21 @@ npx vite preview   # serves the built version
 | Friends of 10 | `7 + ? = 10` | one question |
 | Plus | `7 + 8` | `7 + 3 = 10`, `8 = 3 + 5`, `10 + 5` |
 | Minus | `14 − 8` | `14 − 4 = 10`, `8 = 4 + 4`, `10 − 4` |
-| Mixed (default) | | 5 friends, 5 plus, 5 minus, then again |
+| Plus to 100 | `15 + 6`, `34 + 22`, `38 + 27` | step by step on an empty number line (see below) |
+| Minus to 100 | `43 − 6`, `56 − 23`, `63 − 27` | step by step on an empty number line |
+| Mixed (default) | | 5 of each type in turn, then again, so older types are always reviewed |
 
-In minus tasks a second row shows the number being taken away. After step 1, the counters already used are ticked and the ones still to take stand apart.
+| Level (per exercise type) | Friends of 10, Plus, Minus | Plus / Minus to 100 |
+|---|---|---|
+| 1 | counters visible | `15 + 6`, `43 − 6` (next ten, then the rest) |
+| 2 | counters vanish after 3 seconds | `34 + 22`, `56 − 23` (tens first, then ones) |
+| 3 | counters hidden | `38 + 27`, `63 − 27` (tens, then the next ten, then the rest) |
 
-| Level (per exercise type) | Counters |
-|---|---|
-| 1 | visible |
-| 2 | vanish after 3 seconds |
-| 3 | hidden |
+**Number line (to 100).** Each task is solved in small jumps, for example `38 + 27`: `38 + 20 = 58`, `58 + 2 = 60`, `60 + 5 = 65`. The jumps and stops appear on an empty number line as the steps are solved; unknown ones show a `?`. Answers are typed on a digit keypad.
 
 - Each completed task earns a ⭐.
 - 5 tasks in a row without mistakes move that exercise type up a level.
-- A wrong answer turns the button red, shows the counters and brings the task back soon.
+- A wrong answer turns the answer red, shows the counters (first three types) and brings the task back soon.
 - After two wrong answers on the same step, the right button turns green.
 - Stars, levels and the chosen mode are saved in the browser. **Start over** resets stars and levels.
 
@@ -62,8 +64,8 @@ Plain TypeScript with Vite, no framework and no backend.
 
 ```
 index.html                    base page
-src/main.ts                   game flow and rendering
-src/exercises.ts              tasks, steps and counters for each exercise type
+src/main.ts                   game flow, rendering and the number line (SVG)
+src/exercises.ts              tasks, steps, counters and number-line routes for each exercise type
 src/exercises.test.ts         unit tests (Vitest)
 src/progress.ts               stars, levels and mode, saved in localStorage
 src/i18n.ts                   UI texts and language choice
@@ -72,7 +74,7 @@ vite.config.ts                builds a single HTML file
 .github/workflows/pages.yml   tests, builds and deploys to GitHub Pages
 ```
 
-Each exercise type draws from its own shuffled deck. A single click listener updates the state, saves progress and calls `render()`.
+Each exercise type (and, for the to-100 types, each level) draws from its own shuffled deck. A single click listener updates the state, saves progress and calls `render()`.
 
 ## 🚀 Deployment
 
