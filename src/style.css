@@ -63,3 +63,10 @@ button.hint{background:#1e7d32}
 .chip{font-size:13px;padding:6px 9px}
 nav{margin-bottom:6px}
 .op{align-self:flex-end;margin-bottom:34px}
+.primary{background:#2e7d32;font-size:18px;padding:12px 28px;margin:8px 0}
+.row{display:flex;justify-content:space-between;width:100%;max-width:320px;margin:4px auto;background:#eee;color:#222;font-size:15px;padding:10px 12px}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.stats{margin:0 auto;border-collapse:collapse;font-size:15px}
+.stats td{padding:4px 10px;text-align:left}.stats .good{color:#2e7d32;font-weight:700}.stats .bad{color:#c62828;font-weight:700}
+.list{text-align:left;max-width:320px;margin:0 auto;font-size:15px}
+h3{margin:14px 0 6px;font-size:16px}

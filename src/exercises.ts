@@ -9,6 +9,18 @@ export const kinds: Kind[] = ["friends", "plus", "minus", "plus100", "minus100",
 export type Task = { kind: Kind; a: number; b: number; stage?: number };
 export type Step = { question: string; answer: number; done: string };
 
+// Levels 1 to 3 add difficulty (or take support away); level 4 hides the picture until a mistake is made;
+// level 5 asks for the answer straight away, with no steps (after a mistake the steps come back).
+export const MAX_LEVEL = 5;
+
+// Levels 4 and 5 review all three stages at random
+export function stageFor(kind: Kind, level: number, random: () => number = Math.random) {
+  if (!staged(kind)) return 1;
+  return level <= 3 ? level : 1 + Math.floor(random() * 3);
+}
+
+export const directStep = (task: Task): Step => ({ question: "", answer: result(task), done: "" });
+
 export const staged = (kind: Kind) => kind !== "friends" && kind !== "plus" && kind !== "minus";
 export const usesBeads = (kind: Kind) => ["plus100", "minus100", "plus1000", "minus1000", "friends100", "friends1000"].includes(kind);
 const isPlus = (kind: Kind) => kind === "plus" || kind === "plus100" || kind === "plus1000";

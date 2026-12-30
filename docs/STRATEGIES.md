@@ -103,8 +103,19 @@ After a while, many children notice that `6 × 7` and `7 × 6` are the same, whi
 
 - Friends of 10, Plus and Minus: the **level changes the support**. Level 1 keeps the counters on screen, level 2 hides them after 3 seconds, level 3 hides them from the start.
 - All the other types: the **level changes the difficulty**, as in the tables above, and the support stays.
+- **Level 4: the picture is hidden.** It only appears after a mistake. The child has to see the numbers in her head first and can check with the picture only when needed.
+- **Level 5: straight answer.** Only the task and the answer, no intermediate steps. This is the goal of everything above: the answer comes from facts, not from a procedure written on screen. After a mistake the steps come back for that task, so the child sees where the way went wrong. Levels 4 and 5 mix the three difficulty levels of the type, so earlier material is reviewed.
 - Five tasks in a row without a mistake move an exercise type up a level. Progress is saved in the browser only.
 - **Mixed** (the default) cycles through the types, five tasks each, so earlier topics keep being reviewed.
+
+## The test
+
+A test (20 mixed tasks, no help, no feedback while answering) answers a different question than practice: *what is already automatic?* Two things are recorded:
+
+- **Right or wrong**, per type of task. A cluster of mistakes in one type shows what to practise next.
+- **Time per answer.** A child who still counts, even silently, answers correctly but slowly. The app marks right answers that took much longer than the child's usual pace (more than twice the median and at least 6 seconds). Those are as useful as mistakes: they are the facts that are not automatic yet.
+
+After a test the child can practise exactly the mistakes and slow answers. Treat the result as a conversation starter, not a grade: one test says little, a series says more. Tests are best done in a calm moment, not every day; once every one or two weeks is enough to see progress. The history can be exported to a file, so progress can be looked at over time (or shared with a teacher) without any account.
 
 ## Using the app with a child
 
@@ -116,6 +127,10 @@ After a while, many children notice that `6 × 7` and `7 × 6` are the same, whi
 - **Praise the strategy, not the speed.** "You stopped at 10, nice!" builds the habit that matters.
 - **Fingers are not forbidden.** They fade out by themselves when the facts become automatic.
 - **Talk to the teacher.** Ask which method the class uses and keep to it.
+
+## Privacy
+
+The app has no server, no account and no tracking. Progress and test history stay in the browser of the device in use. They only leave the device if the history is exported to a file by hand.
 
 ## Limits
 

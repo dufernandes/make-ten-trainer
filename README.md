@@ -67,13 +67,23 @@ Each task is solved in short steps, and the steps already solved stay on screen.
 
 **Dot array (times tables).** `a × b` is shown as `a` rows of `b` dots, coloured like the strategy: for example `7 × 6` is 5 gold rows plus 2 blue rows.
 
+**Levels 4 and 5.** From level 4 the picture is hidden and only appears after a mistake. At level 5 the child gets just the task and types the answer, with no steps. After a mistake the steps and the picture come back for that task. For the types with difficulty levels, levels 4 and 5 mix the tasks of all three levels, so older material keeps being reviewed.
+
 Answers to the first three types are tapped on a 1 to 20 keypad, all the others are typed on a digit keypad.
 
 - Each completed task earns a ⭐.
-- 5 tasks in a row without mistakes move that exercise type up a level.
+- 5 tasks in a row without mistakes move that exercise type up a level (5 levels in total).
 - A wrong answer turns the answer red, shows the counters (first three types) and brings the task back soon.
 - After two wrong answers on the same step, the right button turns green.
 - Stars, levels and the chosen mode are saved in the browser. **Start over** resets stars and levels.
+
+## 📝 Test and history
+
+The **📝 Test** button starts a test of 20 mixed tasks (2 of each of the 10 types, at the child's current level) answered on a digit keypad, with no help and no feedback. For every answer the app records whether it was right and **how long it took**, because a child who still counts answers correctly but slowly.
+
+The result screen shows the score, the score and average time per type, the mistakes with the right answer, and the answers that were much slower than the rest. **Practise mistakes** starts a practice with exactly those tasks (with the support of levels 1 to 3, and without changing levels).
+
+The last 50 tests are saved in the browser (`localStorage`). There is no server and no login, so nothing leaves the device. To keep the history, or to move it to another device, use **Export history** (downloads `make-ten-history.json`) and **Import history** (adds the tests that are not there yet). The file is plain JSON.
 
 ## 🧱 Architecture
 
@@ -83,7 +93,10 @@ Plain TypeScript with Vite, no framework and no backend.
 index.html                    base page
 src/main.ts                   game flow and rendering
 src/exercises.ts              tasks, steps, golden-bead layouts and dot arrays for each exercise type
-src/exercises.test.ts         unit tests (Vitest)
+src/exercises.test.ts         unit tests for the exercises (Vitest)
+src/quiz.test.ts              unit tests for levels 4 and 5, the test and the history
+src/quiz.ts                   builds a test, summarises it, finds slow answers and the tasks to practise
+src/history.ts                saved test history: merge, export and validated import
 src/progress.ts               stars, levels and mode, saved in localStorage
 src/i18n.ts                   UI texts and language choice
 src/style.css                 styles
@@ -92,7 +105,7 @@ vite.config.ts                builds a single HTML file
 .github/workflows/pages.yml   tests, builds and deploys to GitHub Pages
 ```
 
-An exercise type is a `Kind`. For each kind, `exercises.ts` knows how to list its tasks per level (`allTasks`), how to split a task into questions (`steps`), and what to draw at each question (`blocks` for golden beads, `dots` for arrays, `counters` for the ten frame). `main.ts` only picks a task, asks the questions and draws what `exercises.ts` describes. Each exercise type (and, for the types with a keypad, each level) draws from its own shuffled deck. A single click listener updates the state, saves progress and calls `render()`.
+An exercise type is a `Kind`. For each kind, `exercises.ts` knows how to list its tasks per level (`allTasks`), how to split a task into questions (`steps`), and what to draw at each question (`blocks` for golden beads, `dots` for arrays, `counters` for the ten frame). `quiz.ts` and `history.ts` contain no DOM code either, so the test logic is covered by unit tests. `main.ts` only picks a task, asks the questions and draws what `exercises.ts` describes. Each exercise type (and, for the types with a keypad, each level) draws from its own shuffled deck. A single click listener updates the state, saves progress and calls `render()`.
 
 ### Adding an exercise type
 
