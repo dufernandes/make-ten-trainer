@@ -103,6 +103,7 @@ After a while, many children notice that `6 × 7` and `7 × 6` are the same, whi
 
 - Friends of 10, Plus and Minus: the **level changes the support**. Level 1 keeps the counters on screen, level 2 hides them after 3 seconds, level 3 hides them from the start.
 - All the other types: the **level changes the difficulty**, as in the tables above, and the support stays.
+- The **level buttons** let an adult or the child choose any level at any time, for one type or for all types in the mixed mode, so older material can always be revisited.
 - **Level 4: the picture is hidden.** It only appears after a mistake. The child has to see the numbers in her head first and can check with the picture only when needed.
 - **Level 5: straight answer.** Only the task and the answer, no intermediate steps. This is the goal of everything above: the answer comes from facts, not from a procedure written on screen. After a mistake the steps come back for that task, so the child sees where the way went wrong. Levels 4 and 5 mix the three difficulty levels of the type, so earlier material is reviewed.
 - Five tasks in a row without a mistake move an exercise type up a level. Progress is saved in the browser only.

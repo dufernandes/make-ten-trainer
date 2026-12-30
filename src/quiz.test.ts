@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_LEVEL, allTasks, directStep, kinds, result, stageFor, steps, type Kind } from "./exercises";
 import { exportText, mergeTests, parseImport, parseTests } from "./history";
 import { PER_KIND, TEST_SIZE, buildTest, makeItem, reviewTasks, slowItems, summarize, type Item, type TestRecord } from "./quiz";
-import { fresh } from "./progress";
+import { fresh, setLevel } from "./progress";
 
 const levels = (n: number) => Object.fromEntries(kinds.map((k) => [k, n])) as Record<Kind, number>;
 const task = { kind: "plus", a: 7, b: 8 } as const;
@@ -31,6 +31,18 @@ describe("levels 4 and 5", () => {
           expect(directStep(t).answer).toBe(steps(t, String).at(-1)!.answer);
         }
       }
+  });
+
+  it("lets the level be chosen by hand, for some kinds or all, and resets the streak", () => {
+    const p = fresh();
+    p.streak.plus = 4;
+    setLevel(p, ["plus", "times"], 4);
+    expect([p.level.plus, p.level.times, p.level.minus]).toEqual([4, 4, 1]);
+    expect(p.streak.plus).toBe(0);
+    setLevel(p, ["plus"], 9);
+    expect(p.level.plus).toBe(5);
+    setLevel(p, ["plus"], 0);
+    expect(p.level.plus).toBe(1);
   });
 
   it("starts every kind at level 1", () => {

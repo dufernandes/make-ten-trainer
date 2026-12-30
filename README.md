@@ -73,6 +73,7 @@ Answers to the first three types are tapped on a 1 to 20 keypad, all the others 
 
 - Each completed task earns a ⭐.
 - 5 tasks in a row without mistakes move that exercise type up a level (5 levels in total).
+- The **Level 1 2 3 4 5 buttons** choose the level by hand: for the exercise type being practised, or for all types in the mixed mode. This lets a child go back to earlier levels, or jump to the levels without pictures.
 - A wrong answer turns the answer red, shows the counters (first three types) and brings the task back soon.
 - After two wrong answers on the same step, the right button turns green.
 - Stars, levels and the chosen mode are saved in the browser. **Start over** resets stars and levels.

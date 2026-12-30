@@ -70,3 +70,4 @@ nav{margin-bottom:6px}
 .stats td{padding:4px 10px;text-align:left}.stats .good{color:#2e7d32;font-weight:700}.stats .bad{color:#c62828;font-weight:700}
 .list{text-align:left;max-width:320px;margin:0 auto;font-size:15px}
 h3{margin:14px 0 6px;font-size:16px}
+.levels{align-items:center;gap:6px}

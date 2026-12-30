@@ -5,7 +5,7 @@ import {
   type Amount, type Blocks, type Kind, type Task,
 } from "./exercises";
 import { exportText, loadHistory, mergeTests, parseImport, saveHistory } from "./history";
-import { fresh, load, save, type Mode, type Progress } from "./progress";
+import { fresh, load, save, setLevel, type Mode, type Progress } from "./progress";
 import { TEST_SIZE, asTask, buildTest, makeItem, reviewTasks, summarize, type Item, type TestRecord } from "./quiz";
 
 const ROUND = 5; // tasks of one kind before the mixed path moves on
@@ -148,6 +148,9 @@ function keypad(next: string | null) {
       <button data-key="ok" class="${hint("ok")}">✓</button></div>`;
 }
 
+// The level buttons change the level of the kind being practised, or of all kinds in the mixed mode
+const levelsInView = (): Kind[] => (progress.mode === "mix" ? kinds : [progress.mode]);
+
 function renderPractice() {
   const t = texts[lang];
   const list = stepList();
@@ -187,6 +190,7 @@ function renderPractice() {
   app.innerHTML = `
     ${langNav()}
     <nav>${modes.map((m) => chip(`data-mode="${m}"`, t[m], m === progress.mode && !review)).join("")}${chip('data-screen="home"', `📝 ${t.test}`, false)}</nav>
+    <nav class="levels">${t.level}: ${[1, 2, 3, 4, 5].map((n) => chip(`data-level="${n}"`, String(n), levelsInView().every((k) => progress.level[k] === n))).join("")}</nav>
     <div>⭐ ${progress.stars} · ${t[task.kind]} · ${t.level} ${level}${review ? ` · ${t.reviewing(review.length + 1)}` : ""}</div>
     <div class="task">${title(task)}</div>
     ${think}
@@ -262,7 +266,7 @@ function render() {
 app.addEventListener("click", (e) => {
   const button = (e.target as HTMLElement).closest("button");
   if (!button) return;
-  const { lang: l, mode, n, d, key, act, screen: to, test } = button.dataset;
+  const { lang: l, mode, n, d, key, act, screen: to, test, level } = button.dataset;
   if (act === "import") { (document.getElementById("file") as HTMLInputElement).click(); return; }
   if (act === "export") { download(); return; }
   if (l) { lang = l as Lang; saveLang(lang); }
@@ -277,6 +281,7 @@ app.addEventListener("click", (e) => {
     else if (key === "del") entry = entry.slice(0, -1);
     else if (key === "ok" && entry) submitQuiz();
   }
+  else if (level) { setLevel(progress, levelsInView(), Number(level)); review = null; msg = null; newTask(); }
   else if (mode) { progress.mode = mode as Mode; review = null; turn = 0; msg = null; newTask(); }
   else if (button.id === "reset") { progress = { ...fresh(), mode: progress.mode }; review = null; turn = 0; msg = null; newTask(); }
   else if (d !== undefined || key) {

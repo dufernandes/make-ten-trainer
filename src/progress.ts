@@ -18,6 +18,11 @@ export function load(): Progress {
   return fresh();
 }
 
+// Chooses the level by hand, for one kind or for all of them, so a child can go back (or ahead) on purpose
+export function setLevel(progress: Progress, which: Kind[], level: number, max = 5) {
+  for (const kind of which) { progress.level[kind] = Math.min(max, Math.max(1, level)); progress.streak[kind] = 0; }
+}
+
 export function save(progress: Progress) {
   try { localStorage.setItem("progress", JSON.stringify(progress)); } catch { /* storage unavailable */ }
 }
