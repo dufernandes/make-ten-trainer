@@ -5,7 +5,8 @@ import {
 } from "./exercises";
 
 const missing = (a: number) => `${a}`;
-const everyTask = () => kinds.flatMap((kind) => [1, 2, 3].flatMap((stage) => allTasks(kind, stage)));
+let cache: Task[] | null = null; // building every task of every kind is slow, so it is done once
+const everyTask = () => (cache ??= kinds.flatMap((kind) => [1, 2, 3].flatMap((stage) => allTasks(kind, stage))));
 const answers = (task: Task) => steps(task, missing).map((s) => s.answer);
 const value = ({ hundreds, tens, ones }: Amount) => hundreds * 100 + tens * 10 + ones;
 const beadTasks = () => everyTask().filter((t) => usesBeads(t.kind));
