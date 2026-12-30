@@ -58,6 +58,20 @@ Level 1 is exactly the strategy of the first exercises, applied to a bigger numb
 Colours: gold is the number on the board, blue is what is still to add, purple is what is still to take away. When ten cubes are complete they are **exchanged** for one rod (and a rod is exchanged for ten cubes when subtracting). The exchange is the most important idea to understand here, so the app writes it on screen ("10 cubes = 1 rod").
 The other common method, splitting both numbers into tens and ones (*stellenweise*: 30 + 20 and 4 + 2), is not used so far, to avoid mixing two methods.
 
+### Plus and minus to 1000
+`350 + 240`, `350 + 270`, `346 + 287` and `780 − 250`, `620 − 270`, `633 − 287`
+
+The same step-by-step method, one place value up: keep the first number whole and add or take away the second number in parts, **largest part first** (hundreds, then tens, then ones).
+
+| Level | Example | Steps |
+|---|---|---|
+| 1 | `350 + 240` | add the hundreds (550), then the tens (590); no exchange needed |
+| 2 | `350 + 270` | add the hundreds (550), go to the next hundred (600), add the rest of the tens (620) |
+| 3 | `346 + 287` | add the hundreds (546), the tens (626), then the ones (633) |
+
+Level 2 is the "make ten" idea again, now with *make a hundred*, and it is where the exchange shows: 10 rods become 1 flat when adding, and 1 flat becomes 10 rods when subtracting (`400 − 50` needs a flat opened up first). Level 3 needs no new idea, only more steps, which is why it works as a test of whether the earlier levels are solid.
+Starting with the largest part is a habit that helps later with estimating: `346 + 287` is already about 546 after the first step.
+
 ### Friends of 100 and of 1000 (completing)
 `64 + ? = 100`, `300 + ? = 1000`, `100 − 37`, `1000 − 638`
 

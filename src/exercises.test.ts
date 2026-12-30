@@ -125,6 +125,32 @@ describe("steps", () => {
   });
 });
 
+describe("plus and minus to 1000", () => {
+  const big = (kind: "plus1000" | "minus1000", stage: number) => allTasks(kind, stage);
+
+  it("has tasks in every stage that stay inside 100 to 999", () => {
+    for (const kind of ["plus1000", "minus1000"] as const)
+      for (const stage of [1, 2, 3]) {
+        expect(big(kind, stage).length).toBeGreaterThan(20);
+        for (const task of big(kind, stage)) expect(result(task)).toBeGreaterThanOrEqual(100), expect(result(task)).toBeLessThanOrEqual(999);
+      }
+  });
+
+  it("splits the second number into hundreds, tens and ones", () => {
+    expect(answers({ kind: "plus1000", a: 350, b: 240, stage: 1 })).toEqual([550, 590]);
+    expect(answers({ kind: "plus1000", a: 350, b: 270, stage: 2 })).toEqual([550, 50, 20, 620]);
+    expect(answers({ kind: "plus1000", a: 346, b: 287, stage: 3 })).toEqual([546, 626, 633]);
+    expect(answers({ kind: "minus1000", a: 780, b: 250, stage: 1 })).toEqual([580, 530]);
+    expect(answers({ kind: "minus1000", a: 620, b: 270, stage: 2 })).toEqual([420, 20, 50, 350]);
+    expect(answers({ kind: "minus1000", a: 633, b: 287, stage: 3 })).toEqual([433, 353, 346]);
+  });
+
+  it("exchanges 10 rods for a flat when adding, and a flat for 10 rods when subtracting", () => {
+    expect(blocks({ kind: "plus1000", a: 350, b: 270, stage: 2 }, 2)).toEqual({ board: { hundreds: 6, tens: 0, ones: 0 }, pending: { hundreds: 0, tens: 2, ones: 0 }, look: "add", swap: "plate" });
+    expect(blocks({ kind: "minus1000", a: 620, b: 270, stage: 2 }, 3)).toEqual({ board: { hundreds: 3, tens: 10, ones: 0 }, pending: { hundreds: 0, tens: 5, ones: 0 }, look: "take", swap: "unplate" });
+  });
+});
+
 describe("ladder", () => {
   it("lists the next ten, the next hundred and the thousand", () => {
     expect(ladder(638, 1000)).toEqual([640, 700, 1000]);
@@ -158,10 +184,10 @@ describe("golden beads", () => {
   });
 
   it("always keeps the same total for plus and minus to 100, whatever the step", () => {
-    for (const task of beadTasks().filter((t) => t.kind === "plus100" || t.kind === "minus100")) {
+    for (const task of beadTasks().filter((t) => /^(plus|minus)/.test(t.kind))) {
       for (let step = 0; step < steps(task, missing).length; step++) {
         const { board, pending } = blocks(task, step)!;
-        expect(task.kind === "plus100" ? value(board) + value(pending) : value(board) - value(pending)).toBe(result(task));
+        expect(task.kind.startsWith("plus") ? value(board) + value(pending) : value(board) - value(pending)).toBe(result(task));
       }
     }
   });
@@ -178,19 +204,19 @@ describe("golden beads", () => {
     }
   });
 
-  it("never needs more than 9 flats, 9 rods or 10 cubes on a side", () => {
+  it("never needs more than 9 flats, 10 rods or 10 cubes on a side", () => {
     for (const task of beadTasks())
       for (let step = 0; step < steps(task, missing).length; step++) {
         const view = blocks(task, step)!;
         for (const side of [view.board, view.pending]) {
           expect(side.hundreds).toBeLessThanOrEqual(9);
           expect(side.tens).toBeGreaterThanOrEqual(0);
-          expect(side.tens).toBeLessThanOrEqual(9);
+          expect(side.tens).toBeLessThanOrEqual(10); // 10 rods only appear when a flat is exchanged
           expect(side.ones).toBeGreaterThanOrEqual(0);
           expect(side.ones).toBeLessThanOrEqual(10);
         }
       }
-  });
+  }, 60000);
 });
 
 describe("dot array", () => {

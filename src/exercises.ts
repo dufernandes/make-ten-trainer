@@ -1,16 +1,19 @@
-export type Kind = "friends" | "plus" | "minus" | "plus100" | "minus100" | "friends100" | "friends1000" | "times";
-export const kinds: Kind[] = ["friends", "plus", "minus", "plus100", "minus100", "friends100", "friends1000", "times"];
+export type Kind = "friends" | "plus" | "minus" | "plus100" | "minus100" | "plus1000" | "minus1000" | "friends100" | "friends1000" | "times";
+export const kinds: Kind[] = ["friends", "plus", "minus", "plus100", "minus100", "plus1000", "minus1000", "friends100", "friends1000", "times"];
 
 // stage only matters for the kinds with a digit keypad, where the level is the difficulty:
 //   plus100 / minus100: 15 + 6, 34 + 22, 38 + 27
+//   plus1000 / minus1000: 350 + 240, 350 + 270, 346 + 287 (hundreds first, then tens, then ones)
 //   friends100: 30 + ? = 100, 64 + ? = 100, 100 - 37        friends1000: 300 + ? = 1000, 640 + ? = 1000, 1000 - 638
 //   times: tables 2, 5, 10 / 3, 4, 6 / 7, 8, 9
 export type Task = { kind: Kind; a: number; b: number; stage?: number };
 export type Step = { question: string; answer: number; done: string };
 
 export const staged = (kind: Kind) => kind !== "friends" && kind !== "plus" && kind !== "minus";
-export const usesBeads = (kind: Kind) => ["plus100", "minus100", "friends100", "friends1000"].includes(kind);
-const isPlus = (kind: Kind) => kind === "plus" || kind === "plus100";
+export const usesBeads = (kind: Kind) => ["plus100", "minus100", "plus1000", "minus1000", "friends100", "friends1000"].includes(kind);
+const isPlus = (kind: Kind) => kind === "plus" || kind === "plus100" || kind === "plus1000";
+const isBig = (kind: Kind) => kind === "plus1000" || kind === "minus1000";
+const hundreds = (n: number) => Math.floor(n / 100);
 const isFriendsFar = (kind: Kind) => kind === "friends100" || kind === "friends1000";
 const endOf = (kind: Kind) => (kind === "friends1000" ? 1000 : 100);
 const tens = (n: number) => Math.floor(n / 10);
@@ -45,6 +48,17 @@ export function allTasks(kind: Kind, stage = 1): Task[] {
             if (stage === 2 ? ones(a) >= eb : ones(a) < eb) add(a, tb * 10 + eb); // 56 - 23, 63 - 27
           }
     }
+  if (isBig(kind)) {
+    const digit = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    for (const h of digit(1, 9)) for (const H of digit(1, 9)) for (const t of digit(1, 9)) for (const T of digit(1, 9)) {
+      const a = h * 100 + t * 10, b = H * 100 + T * 10, plus = kind === "plus1000";
+      if (stage === 1 && (plus ? h + H <= 9 && t + T <= 9 : h > H && t >= T)) add(a, b); // 350 + 240, 780 - 250
+      if (stage === 2 && (plus ? h + H <= 8 && t + T >= 11 : h - H >= 2 && t < T)) add(a, b); // 350 + 270, 620 - 270
+      if (stage === 3 && (plus ? h + H <= 8 && t + T <= 9 : h > H && t > T))
+        for (const o of digit(1, 9)) for (const e of digit(1, 9))
+          if (plus ? o + e >= 10 : o < e) add(a + o, b + e); // 346 + 287, 633 - 287
+    }
+  }
   if (kind === "friends100") {
     if (stage === 1) for (let a = 10; a <= 90; a += 10) add(a, 100 - a); // 30 + ? = 100
     else for (let n = 11; n <= 89; n++) if (ones(n) !== 0) (stage === 2 ? add(n, 100 - n) : add(100, n)); // 64 + ? = 100, 100 - 37
@@ -165,6 +179,28 @@ function timesSteps(a: number, b: number): Step[] {
   }
 }
 
+// 350 + 270: hundreds first (550), then up to the next hundred (600), then the rest (620)
+// 346 + 287: hundreds (546), tens (626), ones (633)
+function bigSteps({ kind, a, b, stage = 1 }: Task): Step[] {
+  const plus = kind === "plus1000", sign = plus ? "+" : "−", move = (x: number, n: number) => (plus ? x + n : x - n);
+  const q = (question: string, answer: number, done = ""): Step => ({ question, answer, done });
+  const h = hundreds(b) * 100, t = tens(b % 100) * 10, e = ones(b), x = move(a, h);
+  const first = q(`${a} ${sign} ${h} = ?`, x, `${a} ${sign} ${h} = ${x}`);
+  if (stage === 1) return [first, q(`${x} ${sign} ${t} = ?`, move(x, t))];
+  if (stage === 3) {
+    const y = move(x, t);
+    return [first, q(`${x} ${sign} ${t} = ?`, y, `${x} ${sign} ${t} = ${y}`), q(`${y} ${sign} ${e} = ?`, move(y, e))];
+  }
+  // stage 2: go to the next hundred (plus) or down to the hundred (minus), then use up the rest of the tens
+  const hundred = plus ? (hundreds(x) + 1) * 100 : hundreds(x) * 100, gap = Math.abs(hundred - x), left = t - gap;
+  return [
+    first,
+    q(plus ? `${x} + ? = ${hundred}` : `${x} − ? = ${hundred}`, gap, `${x} ${sign} ${gap} = ${hundred}`),
+    q(`${t} = ${gap} + ?`, left, `${t} = ${gap} + ${left}`),
+    q(`${hundred} ${sign} ${left} = ?`, move(hundred, left)),
+  ];
+}
+
 export function steps(task: Task, missing: (a: number) => string): Step[] {
   const { kind, a, b } = task, stage = task.stage ?? 1;
   if (kind === "friends") return [{ question: missing(a), answer: b, done: `${a} + ${b} = 10` }];
@@ -186,6 +222,7 @@ export function steps(task: Task, missing: (a: number) => string): Step[] {
   }
   if (isFriendsFar(kind)) return ladderSteps(startOf(task), endOf(kind));
   if (kind === "times") return timesSteps(a, b);
+  if (isBig(kind)) return bigSteps(task);
   const plus = kind === "plus100", sign = plus ? "+" : "−";
   const toTen = plus ? plusToTen : minusToTen;
   if (stage === 1) return toTen(a, b);
@@ -199,7 +236,7 @@ export function steps(task: Task, missing: (a: number) => string): Step[] {
 // "board" is the number being built, "pending" is what is still to be added (add), taken away (take)
 // or what is missing to reach the target (ghost, drawn as an empty outline).
 export type Amount = { hundreds: number; tens: number; ones: number };
-export type Swap = "bundle" | "unbundle" | "plate" | "hundred" | "thousand";
+export type Swap = "unplate" | "bundle" | "unbundle" | "plate" | "hundred" | "thousand";
 export type Blocks = { board: Amount; pending: Amount; look: "add" | "take" | "ghost"; swap: Swap | null };
 const A = (hundreds: number, tens: number, ones: number): Amount => ({ hundreds, tens, ones });
 const amount = (n: number) => A(Math.floor(n / 100), Math.floor((n % 100) / 10), n % 10);
@@ -223,6 +260,19 @@ function swapFor(stop: number, end: number): Swap {
   return stop % 100 === 0 ? "plate" : "bundle";
 }
 
+// Hundreds first, then tens, then ones. The board always shows what the answers so far have built.
+function bigBlocks({ kind, a, b, stage = 1 }: Task, step: number): Blocks {
+  const plus = kind === "plus1000", look = plus ? "add" : "take", move = (x: number, n: number) => (plus ? x + n : x - n);
+  const h = hundreds(b) * 100, t = tens(b % 100) * 10, e = ones(b), x = move(a, h);
+  if (step === 0) return { board: amount(a), pending: amount(b), look, swap: null };
+  if (step === 1) return { board: amount(x), pending: amount(b - h), look, swap: null };
+  if (stage === 3) return { board: amount(move(x, t)), pending: amount(e), look, swap: null };
+  const hundred = plus ? (hundreds(x) + 1) * 100 : hundreds(x) * 100, left = t - Math.abs(hundred - x);
+  if (step === 2) return { board: amount(hundred), pending: amount(left), look, swap: plus ? "plate" : null };
+  if (plus) return { board: amount(hundred), pending: amount(left), look, swap: null };
+  return { board: A(hundreds(hundred) - 1, 10, 0), pending: amount(left), look, swap: "unplate" }; // 1 flat becomes 10 rods
+}
+
 export function blocks(task: Task, step: number): Blocks | null {
   if (!usesBeads(task.kind)) return null;
   const { a, b } = task, stage = task.stage ?? 1;
@@ -234,6 +284,7 @@ export function blocks(task: Task, step: number): Blocks | null {
     }
     return { board: amount(start), pending: amount(end - start), look: "add", swap: null };
   }
+  if (isBig(task.kind)) return bigBlocks(task, step);
   const plus = task.kind === "plus100";
   if (stage === 1) return tenPhase(plus, a, b, step);
   const t = tens(b), e = ones(b), look = plus ? "add" : "take";

@@ -50,16 +50,18 @@ Each task is solved in short steps, and the steps already solved stay on screen.
 | Minus | `14 − 8` | `14 − 4 = 10`, `8 = 4 + 4`, `10 − 4` |
 | Plus to 100 | `15 + 6`, `34 + 22`, `38 + 27` | step by step with golden beads |
 | Minus to 100 | `43 − 6`, `56 − 23`, `63 − 27` | step by step with golden beads |
+| Plus to 1000 | `350 + 240`, `350 + 270`, `346 + 287` | hundreds first, then tens, then ones |
+| Minus to 1000 | `780 − 250`, `620 − 270`, `633 − 287` | hundreds first, then tens, then ones |
 | Friends of 100 | `64 + ? = 100`, `100 − 37` | climb to the next ten, then to 100 |
 | Friends of 1000 | `640 + ? = 1000`, `1000 − 638` | climb to the next ten, hundred and 1000 |
 | Times tables | `7 × 6` | `5 × 6 = 30`, `2 × 6 = 12`, `30 + 12` |
-| Mixed (default) | | 5 of each type in turn, then again, so older types are always reviewed |
+| Mixed (default) | | 5 of each of the ten types in turn, then again, so older types are always reviewed |
 
-| Level (per exercise type) | Friends of 10, Plus, Minus | Plus / Minus to 100 | Friends of 100 / 1000 | Times tables |
+| Level (per exercise type) | Friends of 10, Plus, Minus | Plus / Minus to 100 | Plus / Minus to 1000 | Friends of 100 / 1000 | Times tables |
 |---|---|---|---|---|
-| 1 | counters visible | `15 + 6`, `43 − 6` | `30 + ? = 100`, `300 + ? = 1000` | tables 2, 5, 10 |
-| 2 | counters vanish after 3 seconds | `34 + 22`, `56 − 23` | `64 + ? = 100`, `640 + ? = 1000` | tables 3, 4, 6 |
-| 3 | counters hidden | `38 + 27`, `63 − 27` | `100 − 37`, `1000 − 638` | tables 7, 8, 9 |
+| 1 | counters visible | `15 + 6`, `43 − 6` | `350 + 240`, `780 − 250` | `30 + ? = 100`, `300 + ? = 1000` | tables 2, 5, 10 |
+| 2 | counters vanish after 3 seconds | `34 + 22`, `56 − 23` | `350 + 270`, `620 − 270` | `64 + ? = 100`, `640 + ? = 1000` | tables 3, 4, 6 |
+| 3 | counters hidden | `38 + 27`, `63 − 27` | `346 + 287`, `633 − 287` | `100 − 37`, `1000 − 638` | tables 7, 8, 9 |
 
 **Golden beads.** Numbers are built from flats of a hundred, rods of ten and single cubes, as in the classroom material. Gold is the number on the board, blue is what is still to add, purple is what is still to take away, and a dashed outline is what is missing to reach the target. When ten cubes are complete they are exchanged for one rod, ten rods for a flat, and the other way round when subtracting. The exchange is written on screen.
 
