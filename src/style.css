@@ -43,3 +43,23 @@ button.hint{background:#1e7d32}
 .op{font-size:34px;font-weight:700;align-self:center}
 .swap{min-height:22px;margin:6px 0 0;font-size:15px;font-weight:600;color:#a97a0f}
 .pad.digits button{padding:9px 0}
+.plates{display:grid;grid-template-columns:repeat(5,24px);gap:2px;align-content:end}
+.plate{display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;background:var(--bead);border:2px solid var(--edge);border-radius:3px;font:700 9px system-ui,sans-serif;color:var(--edge)}
+.ghost{--bead:transparent;--edge:#a97a0f}
+.ghost .rod{background:repeating-linear-gradient(to bottom,transparent 0 12px,#d9b86a 12px 14px);border:2px dashed var(--edge);box-sizing:border-box}
+.ghost .cube,.ghost .plate{border-style:dashed}
+.beads{flex-wrap:wrap}
+.dots{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 0;min-height:150px}
+.part{display:grid;gap:3px}
+.dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;background:var(--bead)}
+.part.gold{--bead:#e8b230}.part.blue{--bead:#5aa9e6}
+.part.ghost .dot{background:none;border:2px dashed #a066d3}
+.think{margin:0;font-size:17px;font-weight:600;color:#a97a0f}
+.group{min-height:0;gap:6px}
+.group.tall{min-height:140px}
+.beads{gap:8px}
+.rods{gap:2px}
+.plates{grid-template-columns:repeat(var(--cols,5),24px)}
+.chip{font-size:13px;padding:6px 9px}
+nav{margin-bottom:6px}
+.op{align-self:flex-end;margin-bottom:34px}

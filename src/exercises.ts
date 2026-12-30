@@ -1,12 +1,18 @@
-export type Kind = "friends" | "plus" | "minus" | "plus100" | "minus100";
-export const kinds: Kind[] = ["friends", "plus", "minus", "plus100", "minus100"];
+export type Kind = "friends" | "plus" | "minus" | "plus100" | "minus100" | "friends100" | "friends1000" | "times";
+export const kinds: Kind[] = ["friends", "plus", "minus", "plus100", "minus100", "friends100", "friends1000", "times"];
 
-// stage only matters for the "to 100" kinds: 1 = 15 + 6, 2 = 34 + 22, 3 = 38 + 27
+// stage only matters for the kinds with a digit keypad, where the level is the difficulty:
+//   plus100 / minus100: 15 + 6, 34 + 22, 38 + 27
+//   friends100: 30 + ? = 100, 64 + ? = 100, 100 - 37        friends1000: 300 + ? = 1000, 640 + ? = 1000, 1000 - 638
+//   times: tables 2, 5, 10 / 3, 4, 6 / 7, 8, 9
 export type Task = { kind: Kind; a: number; b: number; stage?: number };
 export type Step = { question: string; answer: number; done: string };
 
-export const upTo100 = (kind: Kind) => kind === "plus100" || kind === "minus100";
+export const staged = (kind: Kind) => kind !== "friends" && kind !== "plus" && kind !== "minus";
+export const usesBeads = (kind: Kind) => ["plus100", "minus100", "friends100", "friends1000"].includes(kind);
 const isPlus = (kind: Kind) => kind === "plus" || kind === "plus100";
+const isFriendsFar = (kind: Kind) => kind === "friends100" || kind === "friends1000";
+const endOf = (kind: Kind) => (kind === "friends1000" ? 1000 : 100);
 const tens = (n: number) => Math.floor(n / 10);
 const ones = (n: number) => n % 10;
 
@@ -39,6 +45,23 @@ export function allTasks(kind: Kind, stage = 1): Task[] {
             if (stage === 2 ? ones(a) >= eb : ones(a) < eb) add(a, tb * 10 + eb); // 56 - 23, 63 - 27
           }
     }
+  if (kind === "friends100") {
+    if (stage === 1) for (let a = 10; a <= 90; a += 10) add(a, 100 - a); // 30 + ? = 100
+    else for (let n = 11; n <= 89; n++) if (ones(n) !== 0) (stage === 2 ? add(n, 100 - n) : add(100, n)); // 64 + ? = 100, 100 - 37
+  }
+  if (kind === "friends1000") {
+    if (stage === 1) for (let a = 100; a <= 900; a += 100) add(a, 1000 - a); // 300 + ? = 1000
+    // the hundreds digit stays below 9 and the tens digit below 9 (in stage 3), so every stage has the jumps it is about
+    for (let h = 1; h <= 8; h++)
+      for (let d = 0; d <= 9; d++) {
+        if (stage === 2 && d >= 1) add(h * 100 + d * 10, 1000 - h * 100 - d * 10); // 640 + ? = 1000
+        for (let e = 1; e <= 9; e++) if (stage === 3 && d <= 8) add(1000, h * 100 + d * 10 + e); // 1000 - 638
+      }
+  }
+  if (kind === "times") {
+    const tables = stage === 1 ? [2, 5, 10] : stage === 2 ? [3, 4, 6] : [7, 8, 9];
+    for (const a of tables) for (let b = 2; b <= 10; b++) add(a, b);
+  }
   return tasks;
 }
 
@@ -50,11 +73,32 @@ export function shuffle<T>(items: T[]): T[] {
   return items;
 }
 
-export const title = ({ kind, a, b }: Task) =>
-  kind === "friends" ? `${a} + ? = 10` : `${a} ${isPlus(kind) ? "+" : "−"} ${b}`;
+// For the "friends" of 100 and 1000 in stage 3 the task is written as a subtraction: 100 - 37
+const asSubtraction = (task: Task) => isFriendsFar(task.kind) && (task.stage ?? 1) === 3;
 
-export const solution = ({ kind, a, b }: Task) =>
-  kind === "friends" ? `${a} + ${b} = 10` : isPlus(kind) ? `${a} + ${b} = ${a + b}` : `${a} − ${b} = ${a - b}`;
+export const title = (task: Task) => {
+  const { kind, a, b } = task;
+  if (kind === "friends") return `${a} + ? = 10`;
+  if (isFriendsFar(kind)) return asSubtraction(task) ? `${a} − ${b}` : `${a} + ? = ${endOf(kind)}`;
+  if (kind === "times") return `${a} × ${b}`;
+  return `${a} ${isPlus(kind) ? "+" : "−"} ${b}`;
+};
+
+export const result = (task: Task) => {
+  const { kind, a, b } = task;
+  if (kind === "friends") return b;
+  if (isFriendsFar(kind)) return asSubtraction(task) ? a - b : b;
+  if (kind === "times") return a * b;
+  return isPlus(kind) ? a + b : a - b;
+};
+
+export const solution = (task: Task) => {
+  const { kind, a, b } = task;
+  if (kind === "friends") return `${a} + ${b} = 10`;
+  if (isFriendsFar(kind)) return asSubtraction(task) ? `${a} − ${b} = ${a - b}` : `${a} + ${b} = ${endOf(kind)}`;
+  if (kind === "times") return `${a} × ${b} = ${a * b}`;
+  return isPlus(kind) ? `${a} + ${b} = ${a + b}` : `${a} − ${b} = ${a - b}`;
+};
 
 // Three questions that go to the next ten and then add the rest: 15 + 6 -> 15 + 5 = 20, 6 = 5 + 1, 20 + 1
 function plusToTen(start: number, n: number): Step[] {
@@ -76,6 +120,51 @@ function minusToTen(start: number, n: number): Step[] {
   ];
 }
 
+// The stops on the way from start up to end: next ten, next hundred, then the thousand. 638 -> 640, 700, 1000
+export function ladder(start: number, end: number): number[] {
+  const stops: number[] = [];
+  let current = start;
+  for (const unit of [10, 100, 1000]) {
+    if (unit > end) break;
+    const next = Math.ceil(current / unit) * unit;
+    if (next > current && next <= end) { stops.push(next); current = next; }
+  }
+  return stops;
+}
+
+// 64 + ? = 100 -> 64 + 6 = 70, 70 + 30 = 100, 6 + 30 = ?
+function ladderSteps(start: number, end: number): Step[] {
+  let current = start;
+  const gaps: number[] = [];
+  const list = ladder(start, end).map((stop) => {
+    const gap = stop - current, step = { question: `${current} + ? = ${stop}`, answer: gap, done: `${current} + ${gap} = ${stop}` };
+    gaps.push(gap); current = stop;
+    return step;
+  });
+  if (gaps.length > 1) list.push({ question: `${gaps.join(" + ")} = ?`, answer: end - start, done: "" });
+  return list;
+}
+
+const startOf = (task: Task) => (asSubtraction(task) ? task.b : task.a);
+
+// Multiplication from facts the child knows: 7 x 6 = 5 x 6 + 2 x 6
+function timesSteps(a: number, b: number): Step[] {
+  const q = (question: string, answer: number, done: string): Step => ({ question, answer, done });
+  const dbl = q(`2 × ${b} = ?`, 2 * b, `2 × ${b} = ${2 * b}`), five = q(`5 × ${b} = ?`, 5 * b, `5 × ${b} = ${5 * b}`);
+  const ten = q(`10 × ${b} = ?`, 10 * b, `10 × ${b} = ${10 * b}`);
+  switch (a) {
+    case 2: return [q(`${b} + ${b} = ?`, 2 * b, "")];
+    case 3: return [dbl, q(`${2 * b} + ${b} = ?`, 3 * b, "")];
+    case 4: return [dbl, q(`${2 * b} + ${2 * b} = ?`, 4 * b, "")];
+    case 5: return [ten, q(`${10 * b} : 2 = ?`, 5 * b, "")];
+    case 6: return [five, q(`${5 * b} + ${b} = ?`, 6 * b, "")];
+    case 7: return [five, dbl, q(`${5 * b} + ${2 * b} = ?`, 7 * b, "")];
+    case 8: return [dbl, q(`${2 * b} + ${2 * b} = ?`, 4 * b, `${2 * b} + ${2 * b} = ${4 * b}`), q(`${4 * b} + ${4 * b} = ?`, 8 * b, "")];
+    case 9: return [ten, q(`${10 * b} − ${b} = ?`, 9 * b, "")];
+    default: return [q(`10 × ${b} = ?`, 10 * b, "")];
+  }
+}
+
 export function steps(task: Task, missing: (a: number) => string): Step[] {
   const { kind, a, b } = task, stage = task.stage ?? 1;
   if (kind === "friends") return [{ question: missing(a), answer: b, done: `${a} + ${b} = 10` }];
@@ -95,6 +184,8 @@ export function steps(task: Task, missing: (a: number) => string): Step[] {
       { question: `10 − ${left} = ?`, answer: 10 - left, done: "" },
     ];
   }
+  if (isFriendsFar(kind)) return ladderSteps(startOf(task), endOf(kind));
+  if (kind === "times") return timesSteps(a, b);
   const plus = kind === "plus100", sign = plus ? "+" : "−";
   const toTen = plus ? plusToTen : minusToTen;
   if (stage === 1) return toTen(a, b);
@@ -104,33 +195,65 @@ export function steps(task: Task, missing: (a: number) => string): Step[] {
   return [first, ...toTen(after, e)];
 }
 
-// Golden beads (base-ten blocks): rods of ten and single cubes.
-// "board" is the number being built, "pending" is what is still to be added (plus) or taken away (minus).
-export type Amount = { tens: number; ones: number };
-export type Blocks = { board: Amount; pending: Amount; swap: "bundle" | "unbundle" | null };
-const amount = (n: number): Amount => ({ tens: tens(n), ones: ones(n) });
+// Golden beads (base-ten blocks): flats of a hundred, rods of ten and single cubes.
+// "board" is the number being built, "pending" is what is still to be added (add), taken away (take)
+// or what is missing to reach the target (ghost, drawn as an empty outline).
+export type Amount = { hundreds: number; tens: number; ones: number };
+export type Swap = "bundle" | "unbundle" | "plate" | "hundred" | "thousand";
+export type Blocks = { board: Amount; pending: Amount; look: "add" | "take" | "ghost"; swap: Swap | null };
+const A = (hundreds: number, tens: number, ones: number): Amount => ({ hundreds, tens, ones });
+const amount = (n: number) => A(Math.floor(n / 100), Math.floor((n % 100) / 10), n % 10);
 
 // The three questions that go to the ten: start on the board, n still to add or take away
 function tenPhase(plus: boolean, start: number, n: number, step: number): Blocks {
-  if (step === 0) return { board: amount(start), pending: { tens: 0, ones: n }, swap: null };
+  const look = plus ? "add" : "take";
+  if (step === 0) return { board: amount(start), pending: A(0, 0, n), look, swap: null };
   if (plus) {
     const left = n - ((tens(start) + 1) * 10 - start);
-    return { board: { tens: tens(start) + 1, ones: 0 }, pending: { tens: 0, ones: left }, swap: "bundle" }; // 10 cubes become 1 rod
+    return { board: A(0, tens(start) + 1, 0), pending: A(0, 0, left), look, swap: "bundle" }; // 10 cubes become 1 rod
   }
   const left = n - ones(start);
-  if (step === 1) return { board: { tens: tens(start), ones: 0 }, pending: { tens: 0, ones: left }, swap: null };
-  return { board: { tens: tens(start) - 1, ones: 10 }, pending: { tens: 0, ones: left }, swap: "unbundle" }; // 1 rod becomes 10 cubes
+  if (step === 1) return { board: A(0, tens(start), 0), pending: A(0, 0, left), look, swap: null };
+  return { board: A(0, tens(start) - 1, 10), pending: A(0, 0, left), look, swap: "unbundle" }; // 1 rod becomes 10 cubes
+}
+
+function swapFor(stop: number, end: number): Swap {
+  if (stop === 1000) return "thousand"; // 10 flats
+  if (stop === 100 && end === 100) return "hundred"; // 10 rods
+  return stop % 100 === 0 ? "plate" : "bundle";
 }
 
 export function blocks(task: Task, step: number): Blocks | null {
-  if (!upTo100(task.kind)) return null;
-  const { a, b } = task, stage = task.stage ?? 1, plus = task.kind === "plus100";
+  if (!usesBeads(task.kind)) return null;
+  const { a, b } = task, stage = task.stage ?? 1;
+  if (isFriendsFar(task.kind)) {
+    const end = endOf(task.kind), start = startOf(task), stops = ladder(start, end);
+    if (step < stops.length) {
+      const from = step === 0 ? start : stops[step - 1];
+      return { board: amount(from), pending: amount(stops[step] - from), look: "ghost", swap: swapFor(stops[step], end) };
+    }
+    return { board: amount(start), pending: amount(end - start), look: "add", swap: null };
+  }
+  const plus = task.kind === "plus100";
   if (stage === 1) return tenPhase(plus, a, b, step);
-  const t = tens(b), e = ones(b);
-  if (step === 0) return { board: amount(a), pending: { tens: t, ones: e }, swap: null };
+  const t = tens(b), e = ones(b), look = plus ? "add" : "take";
+  if (step === 0) return { board: amount(a), pending: A(0, t, e), look, swap: null };
   const moved = plus ? a + t * 10 : a - t * 10;
-  if (stage === 2) return { board: amount(moved), pending: { tens: 0, ones: e }, swap: null };
+  if (stage === 2) return { board: amount(moved), pending: A(0, 0, e), look, swap: null };
   return tenPhase(plus, moved, e, step - 1); // stage 3: tens first, then the ten phase on what is left
+}
+
+// Dot array for the times tables: a rows of b dots, grouped the way the answer is worked out
+export type DotPart = { rows: number; look: "gold" | "blue" | "ghost" };
+const g = (rows: number): DotPart => ({ rows, look: "gold" }), bl = (rows: number): DotPart => ({ rows, look: "blue" });
+const gh = (rows: number): DotPart => ({ rows, look: "ghost" });
+const TIMES_PARTS: Record<number, DotPart[]> = {
+  2: [g(1), bl(1)], 3: [g(2), bl(1)], 4: [g(2), bl(2)], 5: [g(5), gh(5)], // 5 x is half of 10 x
+  6: [g(5), bl(1)], 7: [g(5), bl(2)], 8: [g(4), bl(4)], 9: [g(9), gh(1)], 10: [g(10)], // 9 x is 10 x minus one row
+};
+
+export function dots(task: Task) {
+  return task.kind === "times" ? { cols: task.b, parts: TIMES_PARTS[task.a] } : null;
 }
 
 // The number to take away, split into the part already taken and the part still to take

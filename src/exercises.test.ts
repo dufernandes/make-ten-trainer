@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { allTasks, blocks, counters, kinds, shuffle, solution, steps, takeAway, type Amount, type Task } from "./exercises";
+import {
+  allTasks, blocks, counters, dots, kinds, ladder, result, shuffle, solution, staged, steps, takeAway, title, usesBeads,
+  type Amount, type Task,
+} from "./exercises";
 
 const missing = (a: number) => `${a}`;
 const everyTask = () => kinds.flatMap((kind) => [1, 2, 3].flatMap((stage) => allTasks(kind, stage)));
+const answers = (task: Task) => steps(task, missing).map((s) => s.answer);
+const value = ({ hundreds, tens, ones }: Amount) => hundreds * 100 + tens * 10 + ones;
+const beadTasks = () => everyTask().filter((t) => usesBeads(t.kind));
 
 describe("allTasks", () => {
   it("covers every combination of the first three types", () => {
@@ -19,21 +25,19 @@ describe("allTasks", () => {
     }
   });
 
-  it("has tasks for every stage up to 100", () => {
-    for (const kind of ["plus100", "minus100"] as const)
-      for (const stage of [1, 2, 3]) expect(allTasks(kind, stage).length).toBeGreaterThan(50);
+  it("has tasks for every stage of every type", () => {
+    for (const kind of kinds.filter(staged))
+      for (const stage of [1, 2, 3]) expect(allTasks(kind, stage).length).toBeGreaterThanOrEqual(9);
   });
 
-  it("keeps results between 1 and 99", () => {
-    for (const { kind, a, b } of everyTask()) {
-      const result = kind.startsWith("plus") ? a + b : a - b;
-      if (kind === "friends") continue;
-      expect(result).toBeGreaterThanOrEqual(1);
-      expect(result).toBeLessThanOrEqual(99);
+  it("keeps results between 1 and 1000", () => {
+    for (const task of everyTask()) {
+      expect(result(task)).toBeGreaterThanOrEqual(1);
+      expect(result(task)).toBeLessThanOrEqual(1000);
     }
   });
 
-  it("stage 1 crosses a ten, stage 2 does not, stage 3 does", () => {
+  it("stage 1 crosses a ten, stage 2 does not, stage 3 does (plus and minus to 100)", () => {
     const crosses = ({ kind, a, b }: Task) => (kind === "plus100" ? (a % 10) + (b % 10) > 10 : (a % 10) < (b % 10));
     for (const kind of ["plus100", "minus100"] as const) {
       expect(allTasks(kind, 1).every(crosses)).toBe(true);
@@ -41,11 +45,25 @@ describe("allTasks", () => {
       expect(allTasks(kind, 3).every(crosses)).toBe(true);
     }
   });
+
+  it("uses the tables 2, 5, 10, then 3, 4, 6, then 7, 8, 9", () => {
+    const tables = (stage: number) => [...new Set(allTasks("times", stage).map((t) => t.a))];
+    expect(tables(1)).toEqual([2, 5, 10]);
+    expect(tables(2)).toEqual([3, 4, 6]);
+    expect(tables(3)).toEqual([7, 8, 9]);
+  });
+
+  it("builds the friends of 100 and 1000 from the right numbers", () => {
+    expect(allTasks("friends100", 1).map((t) => t.a)).toEqual([10, 20, 30, 40, 50, 60, 70, 80, 90]);
+    expect(allTasks("friends1000", 1).map((t) => t.a)).toEqual([100, 200, 300, 400, 500, 600, 700, 800, 900]);
+    expect(allTasks("friends100", 2).every((t) => t.a % 10 !== 0 && t.a + t.b === 100)).toBe(true);
+    expect(allTasks("friends1000", 2).every((t) => t.a % 100 !== 0 && t.a % 10 === 0 && t.a + t.b === 1000)).toBe(true);
+    expect(allTasks("friends100", 3).every((t) => t.a === 100 && t.b % 10 !== 0)).toBe(true);
+    expect(allTasks("friends1000", 3).every((t) => t.a === 1000 && t.b % 10 !== 0)).toBe(true);
+  });
 });
 
 describe("steps", () => {
-  const answers = (task: Task) => steps(task, missing).map((s) => s.answer);
-
   it("makes ten when adding", () => {
     expect(answers({ kind: "plus", a: 7, b: 8 })).toEqual([3, 5, 15]);
   });
@@ -66,11 +84,31 @@ describe("steps", () => {
     expect(answers({ kind: "minus100", a: 63, b: 27, stage: 3 })).toEqual([43, 3, 4, 36]);
   });
 
+  it("climbs a ladder of stops for the friends of 100 and 1000", () => {
+    expect(answers({ kind: "friends100", a: 30, b: 70, stage: 1 })).toEqual([70]);
+    expect(answers({ kind: "friends100", a: 64, b: 36, stage: 2 })).toEqual([6, 30, 36]);
+    expect(answers({ kind: "friends100", a: 100, b: 37, stage: 3 })).toEqual([3, 60, 63]);
+    expect(answers({ kind: "friends1000", a: 300, b: 700, stage: 1 })).toEqual([700]);
+    expect(answers({ kind: "friends1000", a: 640, b: 360, stage: 2 })).toEqual([60, 300, 360]);
+    expect(answers({ kind: "friends1000", a: 1000, b: 638, stage: 3 })).toEqual([2, 60, 300, 362]);
+  });
+
+  it("works out the times tables from facts the child knows", () => {
+    expect(answers({ kind: "times", a: 2, b: 7 })).toEqual([14]);
+    expect(answers({ kind: "times", a: 3, b: 5 })).toEqual([10, 15]);
+    expect(answers({ kind: "times", a: 4, b: 6 })).toEqual([12, 24]);
+    expect(answers({ kind: "times", a: 5, b: 8 })).toEqual([80, 40]);
+    expect(answers({ kind: "times", a: 6, b: 7 })).toEqual([35, 42]);
+    expect(answers({ kind: "times", a: 7, b: 6 })).toEqual([30, 12, 42]);
+    expect(answers({ kind: "times", a: 8, b: 3 })).toEqual([6, 12, 24]);
+    expect(answers({ kind: "times", a: 9, b: 4 })).toEqual([40, 36]);
+    expect(answers({ kind: "times", a: 10, b: 10 })).toEqual([100]);
+  });
+
   it("ends every task on the right result and never asks for 0", () => {
     for (const task of everyTask()) {
       const list = steps(task, missing);
-      const result = task.kind === "friends" ? task.b : task.kind.startsWith("plus") ? task.a + task.b : task.a - task.b;
-      if (task.kind !== "friends") expect(list[list.length - 1].answer).toBe(result);
+      expect(list[list.length - 1].answer).toBe(result(task));
       for (const { answer } of list) expect(answer).toBeGreaterThanOrEqual(1);
       for (const { done } of list.slice(0, -1)) expect(done).not.toBe("");
     }
@@ -80,49 +118,106 @@ describe("steps", () => {
     for (const task of kinds.slice(0, 3).flatMap((kind) => allTasks(kind)))
       for (const { answer } of steps(task, missing)) expect(answer).toBeLessThanOrEqual(20);
   });
+
+  it("keeps answers of the other types within three digits", () => {
+    for (const task of everyTask().filter((t) => staged(t.kind)))
+      for (const { answer } of steps(task, missing)) expect(answer).toBeLessThanOrEqual(999 + 1);
+  });
+});
+
+describe("ladder", () => {
+  it("lists the next ten, the next hundred and the thousand", () => {
+    expect(ladder(638, 1000)).toEqual([640, 700, 1000]);
+    expect(ladder(640, 1000)).toEqual([700, 1000]);
+    expect(ladder(300, 1000)).toEqual([1000]);
+    expect(ladder(64, 100)).toEqual([70, 100]);
+    expect(ladder(30, 100)).toEqual([100]);
+  });
 });
 
 describe("golden beads", () => {
-  const value = ({ tens, ones }: Amount) => tens * 10 + ones;
-  const to100 = () => everyTask().filter((t) => t.kind.endsWith("100"));
-
-  it("has no beads for the first three types", () => {
+  it("has no beads for the first three types and the times tables", () => {
     expect(blocks({ kind: "plus", a: 7, b: 8 }, 0)).toBeNull();
+    expect(blocks({ kind: "times", a: 7, b: 6 }, 0)).toBeNull();
   });
 
   it("shows the start, the part to add or take away, and the exchange", () => {
     const plus = { kind: "plus100", a: 38, b: 27, stage: 3 } as const;
-    expect(blocks(plus, 0)).toEqual({ board: { tens: 3, ones: 8 }, pending: { tens: 2, ones: 7 }, swap: null });
-    expect(blocks(plus, 2)).toEqual({ board: { tens: 6, ones: 0 }, pending: { tens: 0, ones: 5 }, swap: "bundle" });
+    expect(blocks(plus, 0)).toEqual({ board: { hundreds: 0, tens: 3, ones: 8 }, pending: { hundreds: 0, tens: 2, ones: 7 }, look: "add", swap: null });
+    expect(blocks(plus, 2)).toEqual({ board: { hundreds: 0, tens: 6, ones: 0 }, pending: { hundreds: 0, tens: 0, ones: 5 }, look: "add", swap: "bundle" });
     const minus = { kind: "minus100", a: 43, b: 6, stage: 1 } as const;
-    expect(blocks(minus, 2)).toEqual({ board: { tens: 3, ones: 10 }, pending: { tens: 0, ones: 3 }, swap: "unbundle" });
+    expect(blocks(minus, 2)).toEqual({ board: { hundreds: 0, tens: 3, ones: 10 }, pending: { hundreds: 0, tens: 0, ones: 3 }, look: "take", swap: "unbundle" });
   });
 
-  it("always keeps the same total, whatever the step", () => {
-    for (const task of to100()) {
-      const total = task.kind === "plus100" ? task.a + task.b : task.a - task.b;
+  it("draws what is missing as an empty outline for the friends of 100 and 1000", () => {
+    const view = blocks({ kind: "friends1000", a: 640, b: 360, stage: 2 }, 0)!;
+    expect(view).toEqual({ board: { hundreds: 6, tens: 4, ones: 0 }, pending: { hundreds: 0, tens: 6, ones: 0 }, look: "ghost", swap: "plate" });
+    expect(blocks({ kind: "friends100", a: 30, b: 70, stage: 1 }, 0)!.swap).toBe("hundred");
+    expect(blocks({ kind: "friends1000", a: 300, b: 700, stage: 1 }, 0)!.swap).toBe("thousand");
+    expect(blocks({ kind: "friends100", a: 64, b: 36, stage: 2 }, 0)!.swap).toBe("bundle");
+  });
+
+  it("always keeps the same total for plus and minus to 100, whatever the step", () => {
+    for (const task of beadTasks().filter((t) => t.kind === "plus100" || t.kind === "minus100")) {
       for (let step = 0; step < steps(task, missing).length; step++) {
         const { board, pending } = blocks(task, step)!;
-        expect(task.kind === "plus100" ? value(board) + value(pending) : value(board) - value(pending)).toBe(total);
+        expect(task.kind === "plus100" ? value(board) + value(pending) : value(board) - value(pending)).toBe(result(task));
       }
     }
   });
 
-  it("never needs more than 9 rods or 10 cubes on a side", () => {
-    for (const task of to100())
-      for (let step = 0; step < steps(task, missing).length; step++)
-        for (const side of Object.values(blocks(task, step)!).filter((v): v is Amount => typeof v === "object" && v !== null)) {
+  it("builds up to the target for the friends of 100 and 1000", () => {
+    for (const task of beadTasks().filter((t) => t.kind.startsWith("friends"))) {
+      const end = task.kind === "friends100" ? 100 : 1000, list = steps(task, missing);
+      for (let step = 0; step < list.length; step++) {
+        const { board, pending } = blocks(task, step)!;
+        expect(value(board) + value(pending)).toBeLessThanOrEqual(end);
+      }
+      const last = blocks(task, list.length - 1)!;
+      expect(value(last.board) + value(last.pending)).toBe(end);
+    }
+  });
+
+  it("never needs more than 9 flats, 9 rods or 10 cubes on a side", () => {
+    for (const task of beadTasks())
+      for (let step = 0; step < steps(task, missing).length; step++) {
+        const view = blocks(task, step)!;
+        for (const side of [view.board, view.pending]) {
+          expect(side.hundreds).toBeLessThanOrEqual(9);
           expect(side.tens).toBeGreaterThanOrEqual(0);
           expect(side.tens).toBeLessThanOrEqual(9);
           expect(side.ones).toBeGreaterThanOrEqual(0);
           expect(side.ones).toBeLessThanOrEqual(10);
         }
+      }
   });
 });
 
-describe("solution", () => {
-  it("writes the finished task", () => {
+describe("dot array", () => {
+  const times = () => everyTask().filter((t) => t.kind === "times");
+
+  it("only exists for the times tables", () => {
+    expect(dots({ kind: "plus", a: 7, b: 8 })).toBeNull();
+  });
+
+  it("shows a rows of b dots, plus the rows that are only there to compare", () => {
+    for (const task of times()) {
+      const { cols, parts } = dots(task)!;
+      expect(cols).toBe(task.b);
+      expect(parts.filter((p) => p.look !== "ghost").reduce((sum, p) => sum + p.rows, 0)).toBe(task.a);
+      expect(parts.filter((p) => p.look === "ghost").reduce((sum, p) => sum + p.rows, 0)).toBe(task.a === 5 ? 5 : task.a === 9 ? 1 : 0);
+    }
+  });
+});
+
+describe("titles and solutions", () => {
+  it("writes the task and the finished task", () => {
+    expect(title({ kind: "friends100", a: 64, b: 36, stage: 2 })).toBe("64 + ? = 100");
+    expect(title({ kind: "friends1000", a: 1000, b: 638, stage: 3 })).toBe("1000 − 638");
+    expect(title({ kind: "times", a: 7, b: 6 })).toBe("7 × 6");
     expect(solution({ kind: "minus100", a: 63, b: 27 })).toBe("63 − 27 = 36");
+    expect(solution({ kind: "friends1000", a: 1000, b: 638, stage: 3 })).toBe("1000 − 638 = 362");
+    expect(solution({ kind: "times", a: 7, b: 6 })).toBe("7 × 6 = 42");
   });
 });
 
